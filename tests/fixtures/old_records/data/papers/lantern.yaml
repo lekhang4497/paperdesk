@@ -1,0 +1,21 @@
+# written by hand: many keys are missing, dates and the year have no quotes
+name: Lantern
+status: awaiting
+submissions:
+- id: s1
+  venue: ICLR
+  edition: 2027
+  form: iclr
+  submitted: 2026-09-24
+  reviews:
+  - reviewer: R1
+    scores: {rating: 6, confidence: 3}
+  - scores: {rating: 8, confidence: 4}
+    file: OLDHOME/lantern/reviews/r2.md
+  rebuttal:
+  meta:
+  commitment:
+deadlines:
+log:
+- date: 2026-09-24
+  text: Submitted

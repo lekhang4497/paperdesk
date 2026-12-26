@@ -1,0 +1,401 @@
+{
+ "notes": [
+  {
+   "id": "MoSaicNips",
+   "forum": "MoSaicNips",
+   "number": 4242,
+   "domain": "NeurIPS.cc/2026/Conference",
+   "version": 2,
+   "invitations": [
+    "NeurIPS.cc/2026/Conference/-/Submission",
+    "NeurIPS.cc/2026/Conference/-/Edit"
+   ],
+   "signatures": [
+    "NeurIPS.cc/2026/Conference/Submission4242/Authors"
+   ],
+   "readers": [
+    "NeurIPS.cc/2026/Conference/Program_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Senior_Area_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Area_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Authors"
+   ],
+   "writers": [
+    "NeurIPS.cc/2026/Conference"
+   ],
+   "cdate": 1778752800000,
+   "tcdate": 1778752800000,
+   "mdate": 1790244000000,
+   "tmdate": 1790244000000,
+   "content": {
+    "title": {
+     "value": "Mosaic: Assembling Models From Small Tiles"
+    },
+    "authors": {
+     "value": [
+      "Ada Example"
+     ]
+    },
+    "authorids": {
+     "value": [
+      "~Ada_Example1"
+     ]
+    },
+    "keywords": {
+     "value": [
+      "modular models"
+     ]
+    },
+    "abstract": {
+     "value": "Tiles are small models that fit together."
+    },
+    "venue": {
+     "value": "NeurIPS 2026 poster"
+    },
+    "venueid": {
+     "value": "NeurIPS.cc/2026/Conference"
+    }
+   }
+  },
+  {
+   "id": "nRev1aAa01",
+   "forum": "MoSaicNips",
+   "replyto": "MoSaicNips",
+   "domain": "NeurIPS.cc/2026/Conference",
+   "version": 2,
+   "invitations": [
+    "NeurIPS.cc/2026/Conference/Submission4242/-/Official_Review"
+   ],
+   "signatures": [
+    "NeurIPS.cc/2026/Conference/Submission4242/Reviewer_aAa1"
+   ],
+   "readers": [
+    "NeurIPS.cc/2026/Conference/Program_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Senior_Area_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Area_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Authors"
+   ],
+   "writers": [
+    "NeurIPS.cc/2026/Conference"
+   ],
+   "cdate": 1782986400000,
+   "tcdate": 1782986400000,
+   "mdate": 1786010400000,
+   "tmdate": 1786010400000,
+   "content": {
+    "summary": {
+     "value": "Models from tiles."
+    },
+    "strengths_and_weaknesses": {
+     "value": "Strong: simple. Weak: few tasks."
+    },
+    "quality": {
+     "value": 3
+    },
+    "clarity": {
+     "value": 3
+    },
+    "significance": {
+     "value": 3
+    },
+    "originality": {
+     "value": 2
+    },
+    "questions": {
+     "value": "Does the order of the tiles matter?"
+    },
+    "limitations": {
+     "value": "Yes"
+    },
+    "rating": {
+     "value": 5
+    },
+    "confidence": {
+     "value": 4
+    },
+    "ethical_concerns": {
+     "value": "NO or VERY MINOR ethics concerns only"
+    },
+    "code_of_conduct_acknowledgement": {
+     "value": "Yes"
+    },
+    "responsible_reviewing_acknowledgement": {
+     "value": "Yes"
+    },
+    "final_justification": {
+     "value": "The response answered my question. I raise my score."
+    }
+   }
+  },
+  {
+   "id": "nRev2bBb02",
+   "forum": "MoSaicNips",
+   "replyto": "MoSaicNips",
+   "domain": "NeurIPS.cc/2026/Conference",
+   "version": 2,
+   "invitations": [
+    "NeurIPS.cc/2026/Conference/Submission4242/-/Official_Review"
+   ],
+   "signatures": [
+    "NeurIPS.cc/2026/Conference/Submission4242/Reviewer_bBb2"
+   ],
+   "readers": [
+    "NeurIPS.cc/2026/Conference/Program_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Senior_Area_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Area_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Authors"
+   ],
+   "writers": [
+    "NeurIPS.cc/2026/Conference"
+   ],
+   "cdate": 1783245600000,
+   "tcdate": 1783245600000,
+   "mdate": 1783245600000,
+   "tmdate": 1783245600000,
+   "content": {
+    "summary": {
+     "value": "The paper builds models from smaller ones."
+    },
+    "strengths_and_weaknesses": {
+     "value": "The experiments are complete. The theory is thin."
+    },
+    "quality": {
+     "value": 3
+    },
+    "clarity": {
+     "value": 4
+    },
+    "significance": {
+     "value": 2
+    },
+    "originality": {
+     "value": 3
+    },
+    "questions": {
+     "value": "None"
+    },
+    "limitations": {
+     "value": "Yes"
+    },
+    "rating": {
+     "value": 4
+    },
+    "confidence": {
+     "value": 3
+    },
+    "ethical_concerns": {
+     "value": "NO or VERY MINOR ethics concerns only"
+    },
+    "code_of_conduct_acknowledgement": {
+     "value": "Yes"
+    },
+    "responsible_reviewing_acknowledgement": {
+     "value": "Yes"
+    }
+   }
+  },
+  {
+   "id": "nRev3cCc03",
+   "forum": "MoSaicNips",
+   "replyto": "MoSaicNips",
+   "domain": "NeurIPS.cc/2026/Conference",
+   "version": 2,
+   "invitations": [
+    "NeurIPS.cc/2026/Conference/Submission4242/-/Official_Review"
+   ],
+   "signatures": [
+    "NeurIPS.cc/2026/Conference/Submission4242/Reviewer_cCc3"
+   ],
+   "readers": [
+    "NeurIPS.cc/2026/Conference/Program_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Senior_Area_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Area_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Authors"
+   ],
+   "writers": [
+    "NeurIPS.cc/2026/Conference"
+   ],
+   "cdate": 1783332000000,
+   "tcdate": 1783332000000,
+   "mdate": 1783332000000,
+   "tmdate": 1783332000000,
+   "content": {
+    "summary": {
+     "value": "Tiles."
+    },
+    "strengths_and_weaknesses": {
+     "value": "I like the idea."
+    },
+    "quality": {
+     "value": 4
+    },
+    "clarity": {
+     "value": 3
+    },
+    "significance": {
+     "value": 3
+    },
+    "originality": {
+     "value": 4
+    },
+    "questions": {
+     "value": "How large can the mosaic get?"
+    },
+    "limitations": {
+     "value": "Yes"
+    },
+    "rating": {
+     "value": 5
+    },
+    "confidence": {
+     "value": 5
+    },
+    "ethical_concerns": {
+     "value": "NO or VERY MINOR ethics concerns only"
+    },
+    "code_of_conduct_acknowledgement": {
+     "value": "Yes"
+    },
+    "responsible_reviewing_acknowledgement": {
+     "value": "Yes"
+    }
+   }
+  },
+  {
+   "id": "nReb1uttl1",
+   "forum": "MoSaicNips",
+   "replyto": "nRev1aAa01",
+   "domain": "NeurIPS.cc/2026/Conference",
+   "version": 2,
+   "invitations": [
+    "NeurIPS.cc/2026/Conference/Submission4242/Official_Review1/-/Rebuttal"
+   ],
+   "signatures": [
+    "NeurIPS.cc/2026/Conference/Submission4242/Authors"
+   ],
+   "readers": [
+    "NeurIPS.cc/2026/Conference/Program_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Senior_Area_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Area_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Authors"
+   ],
+   "writers": [
+    "NeurIPS.cc/2026/Conference"
+   ],
+   "cdate": 1785319200000,
+   "tcdate": 1785319200000,
+   "mdate": 1785319200000,
+   "tmdate": 1785319200000,
+   "content": {
+    "rebuttal": {
+     "value": "The order does not matter, see Table 7."
+    }
+   }
+  },
+  {
+   "id": "nComR1ply1",
+   "forum": "MoSaicNips",
+   "replyto": "nReb1uttl1",
+   "domain": "NeurIPS.cc/2026/Conference",
+   "version": 2,
+   "invitations": [
+    "NeurIPS.cc/2026/Conference/Submission4242/-/Official_Comment"
+   ],
+   "signatures": [
+    "NeurIPS.cc/2026/Conference/Submission4242/Reviewer_aAa1"
+   ],
+   "readers": [
+    "NeurIPS.cc/2026/Conference/Program_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Senior_Area_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Area_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Authors"
+   ],
+   "writers": [
+    "NeurIPS.cc/2026/Conference"
+   ],
+   "cdate": 1785664800000,
+   "tcdate": 1785664800000,
+   "mdate": 1785664800000,
+   "tmdate": 1785664800000,
+   "content": {
+    "comment": {
+     "value": "Thanks, that is clear now."
+    }
+   }
+  },
+  {
+   "id": "nMeta00001",
+   "forum": "MoSaicNips",
+   "replyto": "MoSaicNips",
+   "domain": "NeurIPS.cc/2026/Conference",
+   "version": 2,
+   "invitations": [
+    "NeurIPS.cc/2026/Conference/Submission4242/-/Meta_Review"
+   ],
+   "signatures": [
+    "NeurIPS.cc/2026/Conference/Submission4242/Area_Chair_zZ9z"
+   ],
+   "readers": [
+    "NeurIPS.cc/2026/Conference/Program_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Senior_Area_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Area_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Authors"
+   ],
+   "writers": [
+    "NeurIPS.cc/2026/Conference"
+   ],
+   "cdate": 1789034400000,
+   "tcdate": 1789034400000,
+   "mdate": 1789034400000,
+   "tmdate": 1789034400000,
+   "content": {
+    "metareview": {
+     "value": "All reviewers support the paper."
+    },
+    "recommendation": {
+     "value": "Accept (poster)"
+    },
+    "confidence": {
+     "value": 4
+    }
+   }
+  },
+  {
+   "id": "nDec000001",
+   "forum": "MoSaicNips",
+   "replyto": "MoSaicNips",
+   "domain": "NeurIPS.cc/2026/Conference",
+   "version": 2,
+   "invitations": [
+    "NeurIPS.cc/2026/Conference/Submission4242/-/Decision"
+   ],
+   "signatures": [
+    "NeurIPS.cc/2026/Conference/Program_Chairs"
+   ],
+   "readers": [
+    "NeurIPS.cc/2026/Conference/Program_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Senior_Area_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Area_Chairs",
+    "NeurIPS.cc/2026/Conference/Submission4242/Authors"
+   ],
+   "writers": [
+    "NeurIPS.cc/2026/Conference"
+   ],
+   "cdate": 1789725600000,
+   "tcdate": 1789725600000,
+   "mdate": 1789725600000,
+   "tmdate": 1789725600000,
+   "content": {
+    "title": {
+     "value": "Paper Decision"
+    },
+    "decision": {
+     "value": "Accept (poster)"
+    },
+    "comment": {
+     "value": "Please add the ablation from the discussion."
+    }
+   }
+  }
+ ],
+ "count": 8
+}

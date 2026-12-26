@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% set nav = 'venues' %}
+{% block title %}{{ venue.key }} · Paperdesk{% endblock %}
+{% block topbar %}
+<div class="topbar">
+  <button class="btn btn-icon big only-mobile" data-action="sidebar" aria-label="Open navigation">{{ icon('menu') }}</button>
+  <div class="crumbs grow"><a href="{{ url_for('venues.index') }}">Venues</a><span class="sep">/</span><span>{{ venue.key }}</span></div>
+  {% if watched or not ask_areas %}
+  <form method="post" action="{{ url_for('venues.watch', key=venue.key) }}">{{ csrf_field() }}
+    <button class="btn {{ 'btn-ghost' if watched else 'btn-primary' }}">{{ icon('bookmark') }}{{ 'Stop watching' if watched else 'Watch this venue' }}</button>
+  </form>
+  {% else %}
+  <button class="btn btn-primary" data-open="dlg-watch">{{ icon('bookmark') }}Watch this venue</button>
+  {% endif %}
+</div>
+{% endblock %}
+{% block content %}
+<div class="page">
+  <h1 class="doc-title">{{ venue.key }}</h1>
+  {% if venue.description %}<p class="t2" style="font-size:15px;line-height:21px;margin-top:4px">{{ venue.description }}</p>{% endif %}
+  <div class="chips" style="margin-top:12px">
+    {% if tier == 1 %}<span class="badge tone-solid">Top tier</span>{% endif %}
+    {% if venue.rank.core and venue.rank.core != 'N' %}<span class="chip">CORE {{ venue.rank.core }}</span>{% endif %}
+    {% if venue.rank.ccf and venue.rank.ccf != 'N' %}<span class="chip">CCF {{ venue.rank.ccf }}</span>{% endif %}
+    {% for a in info.areas or [] %}<span class="chip">{{ area_label(a) }}</span>{% endfor %}
+    {% if info.arr %}<span class="chip">Reviews through ARR</span>{% endif %}
+  </div>
+
+  <h2 class="section">Acceptance rate</h2>
+  {% if rates %}
+  <div style="max-width:560px">{{ charts.rate_columns(rates) }}</div>
+  <div class="table-wrap" style="margin-top:16px;max-width:560px">
+  <table class="table">
+    <thead><tr><th>Year</th><th class="r">Submitted</th><th class="r">Accepted</th><th class="r">Rate</th></tr></thead>
+    <tbody>{% for r in rates|reverse %}<tr><td>{{ r.year }}</td><td class="r">{{ r.submitted|thousands }}</td><td class="r">{{ r.accepted|thousands }}</td><td class="r">{{ r.rate|pct1 }}</td></tr>{% endfor %}</tbody>
+  </table>
+  </div>
+  <p class="hint" style="margin-top:12px">Main-track papers accepted out of all submissions, as collected by the ccfddl project from conference reports.</p>
+  {% else %}
+  <p class="t2">No acceptance rates are recorded for this venue.</p>
+  {% endif %}
+
+  <h2 class="section">Editions and deadlines</h2>
+  {% for e in editions %}
+  <div class="row" style="justify-content:space-between;margin:24px 0 4px">
+    <div><span style="font-weight:520">{{ venue.key }} {{ e.year }}</span> <span class="t2">· {{ e.date }}{% if e.place %} · {{ e.place }}{% endif %}</span>{% if e.note %}<div class="small t2">{{ e.note }}</div>{% endif %}</div>
+    {% if e.link|safe_url %}<a class="btn btn-ghost btn-xs" href="{{ e.link|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }}Website</a>{% endif %}
+  </div>
+  <div class="list">
+    {% for ev in e.events %}
+    <div class="listrow">
+      <span class="when long {{ 't3' if ev.past }}">{{ ev|moment(true) }}</span>
+      <span class="grow {{ 't3' if ev.past }}">{{ ev.label }}{% if ev.comment %} <span class="t2">· {{ ev.comment }}</span>{% endif %}</span>
+      {% if not ev.past %}<span class="badge tone-{{ days_tone(ev.days) }}">{{ days_text(ev.days) }}</span>{% endif %}
+    </div>
+    {% else %}
+    <div class="listrow t2">No dates announced</div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+
+  {% if papers %}
+  <h2 class="section">Your papers here</h2>
+  <div class="list">
+    {% for p in papers %}
+    <a class="listrow" href="{{ url_for('papers.page', slug=p.slug) }}"><span class="grow" style="font-weight:435">{{ p.name }}</span><span class="badge tone-{{ STATUSES[p.status].tone }}">{{ STATUSES[p.status].label }}</span></a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block dialogs %}
+{% if not watched and ask_areas %}
+<dialog class="dialog narrow" id="dlg-watch" aria-labelledby="dlg-watch-title">
+  <form method="post" action="{{ url_for('venues.watch', key=venue.key) }}">
+    {{ csrf_field() }}
+    <div class="dialog-head"><div><div class="dialog-title" id="dlg-watch-title">Watch {{ venue.key }}</div>
+      <div class="dialog-desc">Its deadlines appear on the Deadlines page. The areas decide for which papers it is suggested.</div></div>
+      <button type="button" class="btn btn-icon btn-ghost" data-close aria-label="Close">{{ icon('x') }}</button></div>
+    <div class="dialog-body form">
+      <div><span class="lbl" id="w-areas">Areas</span>
+        <div class="checks" role="group" aria-labelledby="w-areas">{% for key, label in AREAS.items() %}<label class="check"><input type="checkbox" name="areas" value="{{ key }}"><span>{{ label }}</span></label>{% endfor %}</div></div>
+      <div><label class="lbl" for="w-form">Review form</label>
+        <select class="field" id="w-form" name="form">{% for key, f in FORMS.items() %}<option value="{{ key }}" {{ 'selected' if key == 'generic' }}>{{ f.label }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="dialog-foot"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary">Watch</button></div>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}

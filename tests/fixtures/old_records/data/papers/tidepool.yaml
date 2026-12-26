@@ -1,0 +1,113 @@
+slug: tidepool
+name: Tidepool
+title: 'Tidepool: Counting Starfish Without Getting Wet'
+areas:
+- nlp
+- ml
+notes: |-
+  Ask Ada about the second dataset.
+
+  The camera-ready needs a new figure 2.
+project:
+  dirs:
+  - OLDHOME/tidepool
+  - OLDHOME/tidepool-data
+  github: https://github.com/example/tidepool
+  backup: tidepool
+paper:
+  overleaf: https://www.overleaf.com/project/0123456789abcdef01234567
+  latex_dir: OLDHOME/tidepool/paper
+  main_tex: main.tex
+  pdf: OLDHOME/tidepool/paper/main.pdf
+status: reviews
+round: 2
+submissions:
+- id: s1
+  round: 1
+  venue: ARR
+  edition: May 2026
+  target: EMNLP 2026
+  form: arr
+  number: '4021'
+  url: https://openreview.net/forum?id=XyZinvented
+  submitted: '2026-05-25'
+  reviews:
+  - reviewer: aB3d
+    scores:
+      overall: 2.5
+      soundness: 3
+      excitement: 2.5
+      confidence: 4
+    file: OLDHOME/tidepool/reviews/reviewer_aB3d.md
+  - reviewer: xY9z
+    scores:
+      overall: 2
+      soundness: 2.5
+      excitement: 2
+      confidence: 3
+    file: OLDHOME/tidepool/reviews/reviewer_xY9z.md
+  rebuttal:
+    due: '2026-07-13'
+    dir: OLDHOME/tidepool/rebuttal
+    sent: '2026-07-12'
+  meta:
+    date: '2026-07-30'
+    note: Nice idea, thin evidence.
+    score: 2.5
+  commitment:
+    venue: EMNLP 2026
+    date: '2026-08-02'
+  decision:
+    result: rejected
+    date: '2026-08-20'
+    track: ''
+    note: ''
+  reviews_received: '2026-07-07'
+  version:
+    overleaf: https://www.overleaf.com/project/76543210fedcba9876543210
+    latex_dir: OLDHOME/tidepool-old/paper
+    main_tex: main.tex
+    pdf: OLDHOME/tidepool-old/paper/main.pdf
+    github: https://github.com/example/tidepool
+    kept: '2026-05-25'
+    commit: 1a2b3c4 (2026-05-24)
+    pdf_copy: versions/tidepool/s1-arr-may-2026.pdf
+    note: The version with the long appendix.
+    extra:
+    - label: Version sent with the commitment
+      short: PDF 2
+      file: versions/tidepool/s1-arr-may-2026.pdf
+- id: s2
+  round: 2
+  venue: ARR
+  edition: October 2026
+  target: ''
+  form: arr
+  number: '17'
+  url: ''
+  submitted: '2026-10-12'
+  reviews:
+  - reviewer: aB3d
+    scores:
+      overall: 3.5
+      confidence: 4
+    file: OLDHOME/tidepool/reviews/round2_aB3d.md
+  rebuttal: {}
+  meta: {}
+  commitment: {}
+  decision: {}
+  reviews_received: '2026-11-20'
+deadlines:
+- label: Send the poster to the printer
+  date: '2027-01-20'
+  done: false
+- label: Register
+  date: '2026-06-01'
+  done: true
+log:
+- date: '2026-05-01'
+  text: Paper added
+- date: '2026-05-25'
+  text: 'Submitted to ARR May 2026 (#4021)'
+- date: '2026-07-12'
+  text: Rebuttal sent

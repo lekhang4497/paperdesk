@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Not found · Paperdesk{% endblock %}
+{% block content %}
+<div class="page"><div class="empty">
+  <span class="tile">{{ icon('search') }}</span>
+  <h1 class="empty-title">This page does not exist</h1>
+  <div class="empty-text">The paper or venue may have been removed or renamed.</div>
+  <a class="btn btn-secondary" href="{{ url_for('papers.index') }}">Back to papers</a>
+</div></div>
+{% endblock %}

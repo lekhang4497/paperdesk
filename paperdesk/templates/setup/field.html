@@ -1,0 +1,13 @@
+{% extends "setup/base.html" %}
+{% from "_forms.html" import field_picker, problem, wizard_foot, zone_select %}
+{% block title %}Your field · Paperdesk{% endblock %}
+{% block content %}
+<h1 class="doc-title">What do you work on?</h1>
+<p class="lead">This chooses the conferences whose deadlines you see. You can add and remove single conferences at any time.</p>
+{{ problem(error) }}
+<form method="post" action="{{ url_for('settings.setup_field') }}" class="form">{{ csrf_field() }}
+  {{ field_picker(presets, typed.getlist('fields') or chosen) }}
+  {{ zone_select(zones, zone, system_zone, follows, guess=true) }}
+  {{ wizard_foot('Continue', back='settings.setup', skip='settings.setup_sync') }}
+</form>
+{% endblock %}

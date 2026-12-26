@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% set nav = 'import' %}
+{% block title %}Preview not found · Paperdesk{% endblock %}
+{% block content %}
+<div class="page"><div class="empty">
+  <span class="tile">{{ icon('hourglass') }}</span>
+  <h1 class="empty-title">This preview is no longer here</h1>
+  <div class="empty-text">It was discarded, or it is older than a day. Your papers did not change. Import the page again to see it.</div>
+  <a class="btn btn-primary" href="{{ url_for('imports.start') }}">Import again</a>
+</div></div>
+{% endblock %}

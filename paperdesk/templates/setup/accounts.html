@@ -1,0 +1,27 @@
+{% extends "setup/base.html" %}
+{% from "_forms.html" import exposed_note, overleaf_form, problem %}
+{% block title %}Accounts · Paperdesk{% endblock %}
+{% block content %}
+<h1 class="doc-title">Connect your accounts</h1>
+<p class="lead">Both are optional, and you can do this later in the settings.</p>
+{{ problem(error) }}
+{{ exposed_note(exposed) }}
+<section class="card">
+  <h2 class="card-title">OpenReview</h2>
+  {% if openreview.connected %}
+  <p class="t2">{{ icon('check', 't2') }} Connected{% if openreview.name %} as {{ openreview.name }}{% endif %}.</p>
+  {% else %}
+  <p class="t2">Shows your submissions and brings in their reviews and decisions. You can also import a paper without an account, from a saved page.</p>
+  <div class="banner-actions"><a class="btn btn-secondary" href="{{ url_for('imports.connect') }}">Connect OpenReview</a></div>
+  {% endif %}
+</section>
+<section class="card">
+  <h2 class="card-title">Overleaf</h2>
+  <p class="t2" style="margin-bottom:12px">Shows when a project was last edited and keeps the source that you submitted. Paperdesk only reads; it never changes a project.</p>
+  {{ overleaf_form(overleaf, token_place, url_for('settings.setup_accounts'), url_for('settings.setup_accounts')) }}
+</section>
+<div class="wizard-foot">
+  <a class="btn btn-primary btn-lg" href="{{ url_for('papers.index') }}">Finish</a>
+  <a class="btn btn-ghost btn-lg last" href="{{ url_for('settings.setup_sync') }}">Back</a>
+</div>
+{% endblock %}

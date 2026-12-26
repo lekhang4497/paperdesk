@@ -1,0 +1,98 @@
+{
+ "notes": [
+  {
+   "id": "LanCommit1",
+   "forum": "LanCommit1",
+   "number": 88,
+   "domain": "aclweb.org/ACL/2027/Conference",
+   "version": 2,
+   "invitations": [
+    "aclweb.org/ACL/2027/Conference/-/Submission",
+    "aclweb.org/ACL/2027/Conference/-/Edit"
+   ],
+   "signatures": [
+    "aclweb.org/ACL/2027/Conference/Submission88/Authors"
+   ],
+   "readers": [
+    "aclweb.org/ACL/2027/Conference/Program_Chairs",
+    "aclweb.org/ACL/2027/Conference/Submission88/Senior_Area_Chairs",
+    "aclweb.org/ACL/2027/Conference/Submission88/Area_Chairs",
+    "aclweb.org/ACL/2027/Conference/Submission88/Authors"
+   ],
+   "writers": [
+    "aclweb.org/ACL/2027/Conference"
+   ],
+   "cdate": 1797760800000,
+   "tcdate": 1797760800000,
+   "mdate": 1803117600000,
+   "tmdate": 1803117600000,
+   "content": {
+    "title": {
+     "value": "Lantern: Small Lights for Reading Long Documents"
+    },
+    "authors": {
+     "value": [
+      "Ada Example",
+      "Ben Sample"
+     ]
+    },
+    "authorids": {
+     "value": [
+      "~Ada_Example1",
+      "~Ben_Sample2"
+     ]
+    },
+    "abstract": {
+     "value": "Long documents hide the few passages that answer a question."
+    },
+    "paper_link": {
+     "value": "https://openreview.net/forum?id=LanTern001"
+    },
+    "venue": {
+     "value": "ACL 2027 Main"
+    },
+    "venueid": {
+     "value": "aclweb.org/ACL/2027/Conference"
+    }
+   }
+  },
+  {
+   "id": "dEcAcl0001",
+   "forum": "LanCommit1",
+   "replyto": "LanCommit1",
+   "domain": "aclweb.org/ACL/2027/Conference",
+   "version": 2,
+   "invitations": [
+    "aclweb.org/ACL/2027/Conference/Submission88/-/Decision"
+   ],
+   "signatures": [
+    "aclweb.org/ACL/2027/Conference/Program_Chairs"
+   ],
+   "readers": [
+    "aclweb.org/ACL/2027/Conference/Program_Chairs",
+    "aclweb.org/ACL/2027/Conference/Submission88/Senior_Area_Chairs",
+    "aclweb.org/ACL/2027/Conference/Submission88/Area_Chairs",
+    "aclweb.org/ACL/2027/Conference/Submission88/Authors"
+   ],
+   "writers": [
+    "aclweb.org/ACL/2027/Conference"
+   ],
+   "cdate": 1802944800000,
+   "tcdate": 1802944800000,
+   "mdate": 1802944800000,
+   "tmdate": 1802944800000,
+   "content": {
+    "title": {
+     "value": "Paper Decision"
+    },
+    "decision": {
+     "value": "Main Conference"
+    },
+    "comment": {
+     "value": "The committee found the author response convincing."
+    }
+   }
+  }
+ ],
+ "count": 2
+}

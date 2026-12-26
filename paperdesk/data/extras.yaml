@@ -1,0 +1,21 @@
+# Dates and notes about venue editions, shown next to the public ccfddl catalogue. Ships with Paperdesk; a file of the same
+# name in the data folder is added on top. Every entry names the page it was taken from. Remove an edition when it is over
+# (scripts/check_venues.py lists what has passed).
+#
+# dates:  venue   the edition, e.g. "ACL 2027": it shows up on papers that were submitted or committed there
+#         kind    notification, camera, other, ... (KIND_LABEL in venues.py)
+#         date    ends at 23:59 AoE
+#         label, note, source    optional: other words for the kind, a remark, and the page it comes from
+# notes:  a sentence shown next to the edition
+# no_findings: editions that take papers with ARR reviews for the main conference only, so the estimate names no Findings
+dates:
+  - {venue: NAACL 2027, kind: notification, date: 2027-02-10, source: "https://2027.naacl.org/calls/main_conference_papers/"}
+  - {venue: NAACL 2027, kind: camera, date: 2027-03-03, source: "https://2027.naacl.org/calls/main_conference_papers/"}
+  - {venue: COLING 2027, kind: notification, date: 2027-02-10, source: "https://2027.coling-iccl.org/"}
+  - {venue: IJCAI 2027, kind: notification, date: 2027-04-21, source: "https://2027.ijcai.org/ijcai-2027-call-for-papers-main-track/"}
+  - {venue: IJCAI 2027, kind: camera, date: 2027-05-07, source: "https://2027.ijcai.org/ijcai-2027-call-for-papers-main-track/"}
+  - {venue: ICML 2027, kind: notification, date: 2027-05-03, source: "https://icml.cc/Conferences/2027/CallForPapers"}
+notes:
+  NAACL 2027: Accepts to the main conference or to Findings.            # https://2027.naacl.org/faq/
+  COLING 2027: Accepts to the main conference only; it has no Findings. # https://2027.naacl.org/faq/
+no_findings: [COLING 2027]                                             # https://2027.naacl.org/faq/

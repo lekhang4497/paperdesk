@@ -1,0 +1,55 @@
+name: Something does not work
+description: An error, a wrong page, or an import that lost something
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public. Do not paste reviews, paper titles, reviewer ids, tokens or passwords, and do not attach the PDF or JSON of a real submission.**
+        Reviews are confidential on most venues, and what is posted here stays in the e-mails and copies that GitHub sends out, even after you delete it. Replace private text with "xxx".
+        If the problem lets someone read or change data they should not reach, report it privately instead: see SECURITY.md.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      placeholder: I clicked "Rebuttal sent" and the page said ...
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can someone else see it?
+      description: It helps most if it also happens with the invented papers of `paperdesk demo`.
+      placeholder: |
+        1. paperdesk demo
+        2. Open Lantern
+        3. ...
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `paperdesk doctor`
+      description: It names versions, folders and what is switched on. It holds no paper names, no tokens and no user name.
+      render: text
+  - type: textarea
+    id: log
+    attributes:
+      label: Lines from the log file, if there was an error page
+      description: "`paperdesk where` prints where it is. Read the lines before you paste them."
+      render: text
+  - type: input
+    id: system
+    attributes:
+      label: System and browser
+      placeholder: macOS 26, Firefox 162
+  - type: input
+    id: venue
+    attributes:
+      label: For an import, which venue and which way?
+      placeholder: ICLR 2027, printed PDF from Chrome
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Private text
+      options:
+        - label: This report holds no review text, paper title, reviewer id, token or password.
+          required: true

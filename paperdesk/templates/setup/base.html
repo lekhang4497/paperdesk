@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block frame %}
+<div class="shell">
+  <main class="main" id="content">
+    <div class="page wizard">
+      <div class="row wordmark">{{ mark() }}Paperdesk</div>
+      {% if not later %}
+      <ol class="steps four" aria-label="Setup">
+        {% for name, label in steps %}
+        <li class="step {{ 'done' if loop.index < number }} {{ 'now' if loop.index == number }}" {% if loop.index == number %}aria-current="step"{% endif %}><div class="step-bar"></div><div class="step-name">{{ label }}</div></li>
+        {% endfor %}
+      </ol>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}

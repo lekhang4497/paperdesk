@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% set nav = 'venues' %}
+{% block title %}Venues · Paperdesk{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-head">
+    <h1 class="title">Venues</h1>
+    {% if fetched %}
+    <form method="post" action="{{ url_for('venues.refresh') }}" class="row">{{ csrf_field() }}
+      <span class="t2 small">Data from {{ fetched|day }}</span>
+      <button class="btn btn-secondary" data-busy="Fetching…">{{ icon('refresh-cw') }}Update venue data</button>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if not empty %}
+  <form method="get" action="{{ url_for('venues.index') }}" class="search-wrap" role="search" style="margin-top:24px">
+    {{ icon('search') }}
+    <input class="field search" type="search" name="q" value="{{ query }}" placeholder="Search all conferences to add one to your list" aria-label="Search conferences">
+  </form>
+  {% endif %}
+
+  {% if empty and fetching %}
+  <div class="empty"><span class="tile">{{ icon('landmark') }}</span><div class="empty-title">Fetching deadlines…</div>
+    <div class="empty-text">This takes a few seconds. The venues appear here by themselves.</div></div>
+  {% elif empty %}
+  <div class="empty"><span class="tile">{{ icon('landmark') }}</span><div class="empty-title">No venue data yet</div>
+    <div class="empty-text">Fetch the public list of conference deadlines and acceptance rates.</div>
+    <form method="post" action="{{ url_for('venues.refresh') }}">{{ csrf_field() }}<input type="hidden" name="next" value="{{ url_for('venues.index') }}"><button class="btn btn-primary" data-busy="Fetching…">{{ icon('refresh-cw') }}Fetch venue data</button></form></div>
+  {% elif rows %}
+  <div class="group-label">{{ ('Results for “' ~ query ~ '”') if query else 'Venues you watch' }}</div>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Venue</th><th>Rank</th><th class="not-mobile">Acceptance</th><th>Next deadline</th><th class="not-mobile">Where</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      {% set v = r.venue %}
+      <tr>
+        <td><a class="link" style="font-weight:435" href="{{ url_for('venues.page', key=v.key) }}">{{ v.key }}</a>{% if query and r.watched %} <span class="badge">Watching</span>{% endif %}
+          <div class="small t2 clamp-1" style="max-width:300px">{{ v.description }}</div></td>
+        <td><div class="chips nowrap">{% if v.rank.core and v.rank.core != 'N' %}<span class="chip">CORE {{ v.rank.core }}</span>{% endif %}{% if v.rank.ccf and v.rank.ccf != 'N' %}<span class="chip">CCF {{ v.rank.ccf }}</span>{% endif %}</div></td>
+        <td class="not-mobile">{% if r.rate %}<div class="row">{{ charts.sparkline(v.accept_rates) }}<span><span style="font-weight:520">{{ r.rate.rate|pct1 }}</span> <span class="t2 small">{{ r.rate.year }}</span></span></div>{% else %}<span class="t3">–</span>{% endif %}</td>
+        <td>{% if r.next %}{{ r.next|moment }} <span class="badge tone-{{ days_tone(r.next.days) }}">{{ days_text(r.next.days) }}</span><div class="small t2">{{ r.next.label }}</div>{% else %}<span class="t3">Not announced</span>{% endif %}</td>
+        <td class="not-mobile small t2">{% if r.next %}{{ r.next.place }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="hint" style="margin-top:16px">The line shows the last few years of acceptance rates; the dot is the latest. Open a venue for the full history.</p>
+  {% elif not query %}
+  <div class="empty"><span class="tile">{{ icon('landmark') }}</span><div class="empty-title">You are not watching any venue</div>
+    <div class="empty-text">Choose your field to see its conferences, or search for a single one above.</div>
+    <a class="btn btn-primary" href="{{ url_for('settings.page', _anchor='fields') }}">Choose your field</a></div>
+  {% else %}
+  <div class="empty"><span class="tile">{{ icon('search') }}</span><div class="empty-title">No conference matches “{{ query }}”</div>
+    <div class="empty-text">Try the abbreviation, for example SIGKDD or ECAI. Only conferences are listed; journals are not. For a paper sent to one, choose “Other…” when you record the submission.</div></div>
+  {% endif %}
+
+  {% if missing %}<p class="hint" style="margin-top:16px">On your list but not in the venue data: {{ missing|join(', ') }}.</p>{% endif %}
+
+  {% if arr and arr.cycles and not query %}
+  <h2 class="section">ACL Rolling Review cycles</h2>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Cycle</th><th>Submission</th><th>Reviews due</th><th>Author response</th><th>Meta-reviews</th><th>Commit to</th></tr></thead>
+    <tbody>
+      {% for c in arr.cycles|reverse %}
+      <tr><td style="font-weight:435">{{ c.cycle }}</td><td>{{ c.submission|day(true) }}</td><td>{{ c.reviews_due|day }}</td><td>{{ c.response_start|day }} – {{ c.response_end|day }}</td><td>{{ c.meta_release|day }}</td>
+        <td>{% for f in arr.venues if f.final_submission == c.submission %}{{ f.venue }}{% if f.commitment %} <span class="t2 small">by {{ f.commitment|day }}</span>{% endif %}{{ ', ' if not loop.last }}{% else %}<span class="t3">–</span>{% endfor %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="hint" style="margin-top:16px">From aclrollingreview.org/dates. All ARR dates are end of day, anywhere on Earth.</p>
+  {% endif %}
+</div>
+{% endblock %}

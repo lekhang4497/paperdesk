@@ -1,0 +1,86 @@
+{
+ "groups": [
+  {
+   "id": "AAAI.org/2027/Conference",
+   "domain": "AAAI.org/2027/Conference",
+   "content": {
+    "submission_id": {
+     "value": "AAAI.org/2027/Conference/-/Submission"
+    },
+    "submission_name": {
+     "value": "Submission"
+    },
+    "submission_venue_id": {
+     "value": "AAAI.org/2027/Conference/Submission"
+    },
+    "withdrawn_venue_id": {
+     "value": "AAAI.org/2027/Conference/Withdrawn_Submission"
+    },
+    "desk_rejected_venue_id": {
+     "value": "AAAI.org/2027/Conference/Desk_Rejected_Submission"
+    },
+    "rejected_venue_id": {
+     "value": "AAAI.org/2027/Conference/Rejected_Submission"
+    },
+    "title": {
+     "value": "The Forty-First AAAI Conference on Artificial Intelligence"
+    },
+    "subtitle": {
+     "value": "AAAI-27"
+    },
+    "reviewers_name": {
+     "value": "Program_Committee"
+    },
+    "reviewers_anon_name": {
+     "value": "Program_Committee_"
+    },
+    "authors_name": {
+     "value": "Authors"
+    },
+    "area_chairs_name": {
+     "value": "Senior_Program_Committee"
+    },
+    "area_chairs_anon_name": {
+     "value": "Senior_Program_Committee_"
+    },
+    "review_name": {
+     "value": "Official_Review"
+    },
+    "review_rating": {
+     "value": "rating"
+    },
+    "review_confidence": {
+     "value": "confidence"
+    },
+    "meta_review_name": {
+     "value": "Meta_Review"
+    },
+    "meta_review_recommendation": {
+     "value": "recommendation"
+    },
+    "decision_name": {
+     "value": "Decision"
+    },
+    "decision_field_name": {
+     "value": "decision"
+    },
+    "accept_decision_options": {
+     "value": [
+      "Oral",
+      "Poster"
+     ]
+    },
+    "rebuttal_name": {
+     "value": "Rebuttal"
+    },
+    "withdrawal_name": {
+     "value": "Withdrawal"
+    },
+    "desk_rejection_name": {
+     "value": "Desk_Rejection"
+    }
+   }
+  }
+ ],
+ "count": 1
+}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% set nav = 'import' %}
+{% block title %}Your papers on OpenReview · Paperdesk{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/import.css') }}">{% endblock %}
+{% block topbar %}
+<div class="topbar">
+  <button class="btn btn-icon big only-mobile" data-action="sidebar" aria-label="Open navigation">{{ icon('menu') }}</button>
+  <div class="crumbs grow"><a href="{{ url_for('imports.start') }}">Import</a><span class="sep">/</span><span class="clamp-1">Your papers on OpenReview</span></div>
+</div>
+{% endblock %}
+{% macro row(item) %}
+<label class="pick">
+  <input type="checkbox" name="forum" value="{{ item.forum }}">
+  <span class="grow"><span class="rc-title">{{ item.title or 'Without a title' }}</span>
+    <span class="meta">{% if item.venue or item.edition %}<span>{{ venue_label(item) }}</span>{% endif %}{% if item.number %}<span>#{{ item.number }}</span>{% endif %}{% if item.submitted %}<span>{{ item.submitted|day(true) }}</span>{% endif %}</span></span>
+  <input type="hidden" name="title_{{ item.forum }}" value="{{ item.title }}">
+  {% if item.paper %}<span class="badge tone-success">{{ icon('check') }}In {{ item.paper.name }}</span>{% endif %}
+</label>
+{% endmacro %}
+{% block content %}
+<div class="page import-page">
+  <div class="page-head"><h1 class="title">Your papers on OpenReview</h1>
+    <form method="post" action="{{ url_for('imports.disconnect') }}">{{ csrf_field() }}<button class="btn btn-ghost">Disconnect</button></form></div>
+  <p class="t2 lead">Select what you want in Paperdesk. The selected papers are imported right away, one after the other, and you get a summary.</p>
+  <p class="hint">Connected{% if account.expires %} until {{ account.expires|day }}{% endif %}. The access token is in {{ "your system's keyring" if account.where == 'keyring' else 'a private file on this computer' if account.where == 'file' else 'the environment of this computer' }}; your password was not stored.</p>
+  {% if problem %}<div class="banner tone-danger" role="alert" tabindex="-1" data-focus style="margin-top:16px"><div class="banner-body">{{ problem }}</div></div>{% endif %}
+
+  {% if fresh or known %}
+  <form method="post" action="{{ url_for('imports.openreview_papers') }}" id="pick-form">{{ csrf_field() }}
+    {% if fresh %}
+    <div class="row" style="justify-content:space-between;margin:24px 0 8px"><div class="group-label" style="margin:0">Not in Paperdesk yet</div>
+      <button type="button" class="btn btn-ghost btn-xs hidden" data-select-all="fresh">Select all {{ fresh|length }}</button></div>
+    <div class="picks" id="fresh">{% for item in fresh %}{{ row(item) }}{% endfor %}</div>
+    {% endif %}
+    {% if known %}
+    <div class="group-label">Already in Paperdesk (select one to look for news)</div>
+    <div class="picks">{% for item in known %}{{ row(item) }}{% endfor %}</div>
+    {% endif %}
+  </form>
+  {% elif not problem %}
+  <div class="empty"><span class="tile">{{ icon('inbox') }}</span><div class="empty-title">OpenReview lists no papers for you</div>
+    <div class="empty-text">Papers appear here when your OpenReview profile is one of their authors. If one is missing, paste the address of its page below.</div></div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('imports.openreview_papers') }}" class="way">{{ csrf_field() }}
+    <label class="lbl" for="o-link">A paper is not in the list? Paste the address of its page</label>
+    <div class="row"><input class="field grow" id="o-link" name="link" placeholder="https://openreview.net/forum?id=…" autocomplete="off" spellcheck="false" required><button class="btn btn-secondary" data-busy="Reading…">Look it up</button></div>
+    <p class="hint">You see a preview first.</p>
+  </form>
+
+  {% if fresh or known %}
+  <div class="import-bar"><span class="grow t2 small" data-selected-count></span><button class="btn btn-primary" form="pick-form" data-busy="Importing, a few seconds per paper…">{{ icon('download') }}Import selected</button></div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/import.js') }}"></script>{% endblock %}

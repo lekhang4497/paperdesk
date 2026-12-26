@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Paperdesk{% endblock %}
+{% block content %}
+<div class="page"><div class="empty">
+  <span class="tile">{{ icon('info') }}</span>
+  <h1 class="empty-title">{{ title }}</h1>
+  <div class="empty-text">{{ text }}</div>
+  {% if data_dir %}<a class="btn btn-secondary" href="{{ url_for('papers.index') }}">Back to papers</a>{% endif %}
+</div></div>
+{% endblock %}

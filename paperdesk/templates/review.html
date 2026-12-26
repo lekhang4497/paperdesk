@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set nav = 'papers' %}
+{% block title %}{{ heading }} · {{ paper.name }}{% endblock %}
+{% block topbar %}
+<div class="topbar">
+  <button class="btn btn-icon big only-mobile" data-action="sidebar" aria-label="Open navigation">{{ icon('menu') }}</button>
+  <div class="crumbs grow"><a href="{{ url_for('papers.index') }}">Papers</a><span class="sep">/</span><a href="{{ url_for('papers.page', slug=paper.slug) }}">{{ paper.name }}</a><span class="sep">/</span><span class="clamp-1">{{ heading }}</span></div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="page" style="max-width:776px;padding-top:48px">
+  <h1 class="doc-title">{{ heading }}</h1>
+  <div class="chips" style="margin-top:12px"><span class="chip">{{ venue_label(sub) }}{% if sub.number %} · #{{ sub.number }}{% endif %}</span></div>
+  {% if parts is not none %}
+  <div class="review-text">{% for level, part in parts %}{% if level %}<h{{ 2 if level < 3 else 3 }}>{{ part }}</h{{ 2 if level < 3 else 3 }}>{% else %}<p>{{ part }}</p>{% endif %}{% endfor %}</div>
+  {% elif outside %}
+  <div class="banner" style="margin-top:24px">
+    <div class="banner-title">This text is outside the data folder</div>
+    <div class="banner-body">It is in <code>{{ outside }}</code> on one of your computers. Paperdesk only shows files from its own folder. Copy the review texts of this paper there to read them here.</div>
+    <form method="post" action="{{ url_for('papers.reviews_adopt', slug=paper.slug) }}" class="banner-actions">{{ csrf_field() }}<button class="btn btn-primary">{{ icon('copy') }}Copy into the data folder</button></form>
+  </div>
+  {% else %}
+  <div class="banner" style="margin-top:24px"><div class="banner-title">The text of this review was not found</div>
+    <div class="banner-body">Its file is missing from the data folder. Import the reviews again to restore it.</div></div>
+  {% endif %}
+</div>
+{% endblock %}

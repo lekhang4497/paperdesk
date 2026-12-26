@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Paperdesk{% endblock %}</title>
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+{% block head %}{% endblock %}
+</head>
+<body>
+{% set nav = nav|default('') %}
+{% macro mark() %}<svg class="mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2.5h8.2L19 7.3V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V4a1.5 1.5 0 0 1 1-1.5Zm8 1.9v3.1h3.1L14 4.4ZM8.2 11v1.6h7.6V11H8.2Zm0 3.6v1.6h5.4v-1.6H8.2Z"/></svg>{% endmacro %}
+{% block frame %}
+<a class="skip btn btn-primary" href="#content">Skip to the page</a>
+<div class="shell">
+  <aside class="sidebar" aria-label="Navigation">
+    <div class="side-head">
+      <button class="btn btn-icon big" data-action="sidebar" aria-label="Toggle sidebar">{{ icon('panel-left') }}</button>
+      <a class="wordmark" href="{{ url_for('papers.index') }}">
+        {{ mark() }}
+        Paperdesk
+      </a>
+    </div>
+    <div class="side-scroll">
+      {% if data_dir %}
+      {% macro item(name, endpoint, icon_name, label) %}
+        <a class="nav-item {{ 'active' if nav == name }}" {% if nav == name %}aria-current="page"{% endif %} href="{{ url_for(endpoint) }}" title="{{ label }}">{{ icon(icon_name) }}<span>{{ label }}</span>
+          {%- if name == 'papers' %}<span class="nav-count">{{ all_papers|length }}</span>{% endif %}</a>
+      {% endmacro %}
+      <nav class="nav" aria-label="Pages">
+        <button class="nav-item" data-open="dlg-new-paper" title="New paper">{{ icon('plus') }}<span>New paper</span></button>
+        {{ item('papers', 'papers.index', 'file-text', 'Papers') }}
+        {{ item('deadlines', 'papers.deadlines', 'calendar-clock', 'Deadlines') }}
+        {{ item('venues', 'venues.index', 'landmark', 'Venues') }}
+        {{ item('import', 'imports.start', 'inbox', 'Import') }}
+        {{ item('settings', 'settings.page', 'settings', 'Settings') }}
+      </nav>
+      {% endif %}
+      {% if all_papers %}
+      <div class="nav-label" id="nav-papers">Papers</div>
+      <nav class="nav" aria-labelledby="nav-papers">
+        {% for p in all_papers %}
+        <a class="nav-paper {{ 'active' if paper is defined and paper and paper.slug == p.slug }}" href="{{ url_for('papers.page', slug=p.slug) }}" title="{{ p.name }} · {{ STATUSES[p.status].label }}">
+          <span class="dot tone-{{ STATUSES[p.status].tone }}"></span><span class="fade-r">{{ p.name }}</span>
+        </a>
+        {% endfor %}
+      </nav>
+      {% endif %}
+    </div>
+    <div class="side-foot">
+      {# What the user wants to know at a glance: is my work safe? app.js keeps the line up to date. #}
+      <div class="grow" data-status="{{ url_for('settings.status') if data_dir }}" data-busy="{{ '1' if fetching }}">
+        {% if fetching %}<div data-fetching>Fetching deadlines…</div>{% endif %}
+        {% if demo %}
+        <span class="side-sync">{{ icon('info') }}<span>Demo, not saved</span></span>
+        {% elif sync_state %}
+        <a class="side-sync tone-{{ sync_state.tone }}" href="{{ url_for('settings.conflicts') if sync_state.status == 'conflict' else url_for('settings.page', _anchor='sync') }}" title="{{ data_dir }}">{{ icon(sync_state.icon) }}<span data-sync-line>{{ sync_state.line }}</span></a>
+        {% endif %}
+      </div>
+      <button class="btn btn-icon" data-action="theme" aria-label="Switch between light and dark" title="Light or dark">{{ icon('moon') }}</button>
+    </div>
+  </aside>
+  <div class="scrim" data-action="drawer-close"></div>
+  <main class="main" id="content" tabindex="-1">
+    {% block topbar %}
+    <div class="topbar only-mobile">
+      <button class="btn btn-icon big" data-action="sidebar" aria-label="Open navigation">{{ icon('menu') }}</button>
+    </div>
+    {% endblock %}
+    {% if demo %}
+    <div class="page notice">
+      <div class="banner tone-accent row wrap">
+        <div class="grow" style="min-width:220px"><span class="banner-title">This is a demo.</span> <span class="t2">The papers and reviews are invented. Try anything: it is all gone afterwards.</span></div>
+        {% if leave_demo %}<form method="post" action="{{ url_for('settings.demo_end') }}">{{ csrf_field() }}<button class="btn btn-secondary">Back to my papers</button></form>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+    {% if sync_state and sync_state.status == 'public' %}
+    <div class="page notice" role="alert">
+      <div class="banner tone-danger">
+        <div class="banner-title">Everybody can read your repository</div>
+        <div class="banner-body">{{ sync_state.message }}</div>
+        <div class="banner-actions">
+          {% if sync_state.link|safe_url %}<a class="btn btn-primary" href="{{ sync_state.link|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }}Open the repository</a>{% endif %}
+          <a class="btn btn-secondary" href="{{ url_for('settings.page', _anchor='sync') }}">Settings</a>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+    {% if problems %}
+    <div class="page notice" role="alert">
+      <div class="banner tone-warning">
+        <div class="banner-title">{{ 'One file' if problems|length == 1 else problems|length ~ ' files' }} in your data folder cannot be read</div>
+        <div class="banner-body">Everything else works: a paper named here is not shown, and a setting that makes no sense is passed over. Open the file in a text editor to repair it; Paperdesk does not change it.</div>
+        <ul class="facts">{% for p in problems %}<li><code>{{ p.file }}</code>: {{ p.error }}</li>{% endfor %}</ul>
+        <p class="hint">Data folder: <code>{{ data_dir }}</code></p>
+      </div>
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+{% if data_dir %}
+<dialog class="dialog" id="dlg-new-paper" aria-labelledby="dlg-new-paper-title">
+  <form method="post" action="{{ url_for('papers.create') }}">
+    {{ csrf_field() }}
+    <div class="dialog-head">
+      <div>
+        <div class="dialog-title" id="dlg-new-paper-title">New paper</div>
+        <div class="dialog-desc">Already submitted it? <a class="link" href="{{ url_for('imports.start') }}">Import it from OpenReview</a> with its reviews.</div>
+      </div>
+      <button type="button" class="btn btn-icon btn-ghost" data-close aria-label="Close">{{ icon('x') }}</button>
+    </div>
+    <div class="dialog-body form">
+      <div><label class="lbl" for="np-name">Short name</label><input class="field" id="np-name" name="name" placeholder="Lantern" required autocomplete="off">
+        <p class="hint">What you call it yourself, such as the name of the method.</p></div>
+      <div><label class="lbl" for="np-title">Title (optional)</label><input class="field" id="np-title" name="title" autocomplete="off"></div>
+      <div>
+        <span class="lbl" id="np-areas">Areas (used to suggest venues)</span>
+        <div class="checks" role="group" aria-labelledby="np-areas">{% for key, label in AREAS.items() %}<label class="check"><input type="checkbox" name="areas" value="{{ key }}"><span>{{ label }}</span></label>{% endfor %}</div>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn btn-primary">Add paper</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+{% endblock frame %}
+
+<div class="toasts" aria-live="polite">
+  {% for kind, message in get_flashed_messages(with_categories=true) %}
+  <div class="toast {{ kind }}" {% if kind == 'error' %}role="alert"{% endif %}>{{ icon('circle-check' if kind == 'ok' else 'circle-alert') }}<span>{{ message }}</span>
+    {%- if kind == 'error' %}<button class="btn btn-icon btn-xs" data-dismiss aria-label="Close this message">{{ icon('x') }}</button>{% endif %}</div>
+  {% endfor %}
+</div>
+{% block dialogs %}{% endblock %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

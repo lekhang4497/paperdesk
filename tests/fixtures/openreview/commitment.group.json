@@ -1,0 +1,89 @@
+{
+ "groups": [
+  {
+   "id": "aclweb.org/ACL/2027/Conference",
+   "domain": "aclweb.org/ACL/2027/Conference",
+   "content": {
+    "submission_id": {
+     "value": "aclweb.org/ACL/2027/Conference/-/Submission"
+    },
+    "submission_name": {
+     "value": "Submission"
+    },
+    "submission_venue_id": {
+     "value": "aclweb.org/ACL/2027/Conference/Submission"
+    },
+    "withdrawn_venue_id": {
+     "value": "aclweb.org/ACL/2027/Conference/Withdrawn_Submission"
+    },
+    "desk_rejected_venue_id": {
+     "value": "aclweb.org/ACL/2027/Conference/Desk_Rejected_Submission"
+    },
+    "rejected_venue_id": {
+     "value": "aclweb.org/ACL/2027/Conference/Rejected_Submission"
+    },
+    "title": {
+     "value": "The 65th Annual Meeting of the Association for Computational Linguistics"
+    },
+    "subtitle": {
+     "value": "ACL 2027"
+    },
+    "reviewers_name": {
+     "value": "Reviewers"
+    },
+    "reviewers_anon_name": {
+     "value": "Reviewer_"
+    },
+    "authors_name": {
+     "value": "Authors"
+    },
+    "area_chairs_name": {
+     "value": "Area_Chairs"
+    },
+    "area_chairs_anon_name": {
+     "value": "Area_Chair_"
+    },
+    "review_name": {
+     "value": "Official_Review"
+    },
+    "review_rating": {
+     "value": "rating"
+    },
+    "review_confidence": {
+     "value": "confidence"
+    },
+    "meta_review_name": {
+     "value": "Meta_Review"
+    },
+    "meta_review_recommendation": {
+     "value": "recommendation"
+    },
+    "decision_name": {
+     "value": "Decision"
+    },
+    "decision_field_name": {
+     "value": "decision"
+    },
+    "accept_decision_options": {
+     "value": [
+      "Main Conference",
+      "Findings"
+     ]
+    },
+    "rebuttal_name": {
+     "value": "Rebuttal"
+    },
+    "withdrawal_name": {
+     "value": "Withdrawal"
+    },
+    "desk_rejection_name": {
+     "value": "Desk_Rejection"
+    },
+    "commitments_venue": {
+     "value": true
+    }
+   }
+  }
+ ],
+ "count": 1
+}

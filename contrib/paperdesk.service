@@ -1,0 +1,20 @@
+# A systemd user service: Paperdesk keeps running on a server and starts again after a reboot.
+# How to install it and how to open it from your laptop: docs/server.md
+
+[Unit]
+Description=Paperdesk
+Documentation=https://github.com/lekhang4497/paperdesk/blob/main/docs/server.md
+
+[Service]
+# `uv tool install` and `pipx install` both put the command here. %h is your home folder.
+ExecStart=%h/.local/bin/paperdesk serve --no-browser --port 8730
+# A service does not read your shell profile. Sync needs git, and gh if you sign in to GitHub with it.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+# New files can only be read by you.
+UMask=0077
+
+[Install]
+WantedBy=default.target

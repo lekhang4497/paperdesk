@@ -1,0 +1,86 @@
+# The model behind the acceptance estimates for ARR papers. Made by scripts/calibrate.py from the public pages named under
+# `sources`; do not edit it by hand. A calibration.yaml in the data folder replaces what it sets.
+#   mu, sigma            how the area chair's judgment differs from the mean reviewer score: shift and spread
+#   main_rate, t_main    share of ARR submissions in the main conference, and the judgment above which that share lies
+#   findings_rate        share of ARR submissions in Findings
+#   t_any                the same limit for the main conference and Findings together
+#   latest_cycle         mean overall scores of all papers in the newest cycle, to place a paper among them
+arr:
+  built: '2026-12-26'
+  basis: A model fitted to ARR's published score histograms and each venue's published acceptance counts. It assumes
+    papers are accepted in order of the area chair's judgment, and that this judgment differs from the mean reviewer
+    score by the spread seen between the two histograms. The ACL conferences do not publish outcomes by score, so it
+    cannot be checked against real decisions.
+  editions:
+  - venue: ACL 2025
+    cycle: 2025-02
+    mu: 0.07
+    sigma: 0.37
+    fit_error: 0.124
+    main_rate: 0.2032
+    findings_rate: 0.1665
+    t_main: 3.174
+    t_any: 2.807
+    sources:
+    - https://aclanthology.org/2025.acl-long.0.pdf
+    - https://stats.aclrollingreview.org/iterations/2025/february/review_scores.csv
+  - venue: EMNLP 2025
+    cycle: 2025-05
+    mu: 0.1
+    sigma: 0.3
+    fit_error: 0.098
+    main_rate: 0.2216
+    findings_rate: 0.1734
+    t_main: 3.158
+    t_any: 2.8
+    sources:
+    - https://aclanthology.org/2025.emnlp-main.0.pdf
+    - https://stats.aclrollingreview.org/iterations/2025/may/review_scores.csv
+  - venue: EACL 2026
+    cycle: 2025-10
+    mu: 0.1
+    sigma: 0.27
+    fit_error: 0.098
+    main_rate: 0.2023
+    findings_rate: 0.1614
+    t_main: 3.196
+    t_any: 2.881
+    sources:
+    - https://aclanthology.org/2026.eacl-long.0.pdf
+    - https://stats.aclrollingreview.org/iterations/2025/october/review_scores.csv
+  - venue: ACL 2026
+    cycle: 2026-01
+    mu: 0.11
+    sigma: 0.27
+    fit_error: 0.095
+    main_rate: 0.189
+    findings_rate: 0.1781
+    t_main: 3.225
+    t_any: 2.879
+    sources:
+    - https://aclanthology.org/2026.acl-long.0.pdf
+    - https://stats.aclrollingreview.org/iterations/2026/january/review_scores.csv
+  - venue: EMNLP 2026
+    cycle: 2026-05
+    mu: 0.11
+    sigma: 0.2
+    fit_error: 0.083
+    main_rate: 0.1531
+    findings_rate: 0.1403
+    t_main: 3.22
+    t_any: 2.934
+    sources:
+    - https://aclanthology.org/2026.emnlp-main.0.pdf
+    - https://stats.aclrollingreview.org/iterations/2026/may/review_scores.csv
+  latest_cycle:
+    cycle: 2026-10
+    submissions: 13283
+    counts:
+      '1': 14
+      '1.5': 389
+      '2': 2647
+      '2.5': 4290
+      '3': 2341
+      '3.5': 332
+      '4': 16
+    source: https://stats.aclrollingreview.org/iterations/2026/october/review_scores.csv

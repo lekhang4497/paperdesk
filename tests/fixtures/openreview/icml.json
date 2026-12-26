@@ -1,0 +1,239 @@
+{
+ "notes": [
+  {
+   "id": "TideIcml26",
+   "forum": "TideIcml26",
+   "number": 555,
+   "domain": "ICML.cc/2026/Conference",
+   "version": 2,
+   "invitations": [
+    "ICML.cc/2026/Conference/-/Submission",
+    "ICML.cc/2026/Conference/-/Edit"
+   ],
+   "signatures": [
+    "ICML.cc/2026/Conference/Submission555/Authors"
+   ],
+   "readers": [
+    "ICML.cc/2026/Conference/Program_Chairs",
+    "ICML.cc/2026/Conference/Submission555/Senior_Area_Chairs",
+    "ICML.cc/2026/Conference/Submission555/Area_Chairs",
+    "ICML.cc/2026/Conference/Submission555/Authors"
+   ],
+   "writers": [
+    "ICML.cc/2026/Conference"
+   ],
+   "cdate": 1769594400000,
+   "tcdate": 1769594400000,
+   "mdate": 1777716000000,
+   "tmdate": 1777716000000,
+   "content": {
+    "title": {
+     "value": "Tidepool: Learning From Small Pools of Data"
+    },
+    "authors": {
+     "value": [
+      "Ada Example",
+      "Chi Placeholder"
+     ]
+    },
+    "authorids": {
+     "value": [
+      "~Ada_Example1",
+      "~Chi_Placeholder1"
+     ]
+    },
+    "abstract": {
+     "value": "We study how far a model gets with a small pool of data."
+    },
+    "venue": {
+     "value": "Submitted to ICML 2026"
+    },
+    "venueid": {
+     "value": "ICML.cc/2026/Conference/Rejected_Submission"
+    }
+   }
+  },
+  {
+   "id": "mRev1hHh01",
+   "forum": "TideIcml26",
+   "replyto": "TideIcml26",
+   "domain": "ICML.cc/2026/Conference",
+   "version": 2,
+   "invitations": [
+    "ICML.cc/2026/Conference/Submission555/-/Official_Review"
+   ],
+   "signatures": [
+    "ICML.cc/2026/Conference/Submission555/Reviewer_hHh1"
+   ],
+   "readers": [
+    "ICML.cc/2026/Conference/Program_Chairs",
+    "ICML.cc/2026/Conference/Submission555/Senior_Area_Chairs",
+    "ICML.cc/2026/Conference/Submission555/Area_Chairs",
+    "ICML.cc/2026/Conference/Submission555/Authors"
+   ],
+   "writers": [
+    "ICML.cc/2026/Conference"
+   ],
+   "cdate": 1773136800000,
+   "tcdate": 1773136800000,
+   "mdate": 1773136800000,
+   "tmdate": 1773136800000,
+   "content": {
+    "summary": {
+     "value": "Learning from pools."
+    },
+    "strengths_and_weaknesses": {
+     "value": "Clear, but the gains are small."
+    },
+    "soundness": {
+     "value": 3
+    },
+    "presentation": {
+     "value": 3
+    },
+    "significance": {
+     "value": 2
+    },
+    "originality": {
+     "value": 2
+    },
+    "key_questions_for_authors": {
+     "value": "None"
+    },
+    "overall_recommendation": {
+     "value": 3
+    },
+    "confidence": {
+     "value": 4
+    },
+    "code_of_conduct_acknowledgement": {
+     "value": "Affirmed."
+    }
+   }
+  },
+  {
+   "id": "mRev2jJj02",
+   "forum": "TideIcml26",
+   "replyto": "TideIcml26",
+   "domain": "ICML.cc/2026/Conference",
+   "version": 2,
+   "invitations": [
+    "ICML.cc/2026/Conference/Submission555/-/Official_Review"
+   ],
+   "signatures": [
+    "ICML.cc/2026/Conference/Submission555/Reviewer_jJj2"
+   ],
+   "readers": [
+    "ICML.cc/2026/Conference/Program_Chairs",
+    "ICML.cc/2026/Conference/Submission555/Senior_Area_Chairs",
+    "ICML.cc/2026/Conference/Submission555/Area_Chairs",
+    "ICML.cc/2026/Conference/Submission555/Authors"
+   ],
+   "writers": [
+    "ICML.cc/2026/Conference"
+   ],
+   "cdate": 1773309600000,
+   "tcdate": 1773309600000,
+   "mdate": 1773309600000,
+   "tmdate": 1773309600000,
+   "content": {
+    "summary": {
+     "value": "Small data."
+    },
+    "strengths_and_weaknesses": {
+     "value": "The baselines are old."
+    },
+    "soundness": {
+     "value": 2
+    },
+    "presentation": {
+     "value": 3
+    },
+    "significance": {
+     "value": 2
+    },
+    "originality": {
+     "value": 2
+    },
+    "key_questions_for_authors": {
+     "value": "None"
+    },
+    "overall_recommendation": {
+     "value": 2
+    },
+    "confidence": {
+     "value": 4
+    },
+    "code_of_conduct_acknowledgement": {
+     "value": "Affirmed."
+    }
+   }
+  },
+  {
+   "id": "mReb1uttl1",
+   "forum": "TideIcml26",
+   "replyto": "mRev2jJj02",
+   "domain": "ICML.cc/2026/Conference",
+   "version": 2,
+   "invitations": [
+    "ICML.cc/2026/Conference/Submission555/Official_Review2/-/Rebuttal"
+   ],
+   "signatures": [
+    "ICML.cc/2026/Conference/Submission555/Authors"
+   ],
+   "readers": [
+    "ICML.cc/2026/Conference/Program_Chairs",
+    "ICML.cc/2026/Conference/Submission555/Senior_Area_Chairs",
+    "ICML.cc/2026/Conference/Submission555/Area_Chairs",
+    "ICML.cc/2026/Conference/Submission555/Authors"
+   ],
+   "writers": [
+    "ICML.cc/2026/Conference"
+   ],
+   "cdate": 1774692000000,
+   "tcdate": 1774692000000,
+   "mdate": 1774692000000,
+   "tmdate": 1774692000000,
+   "content": {
+    "rebuttal": {
+     "value": "We added two baselines from 2025."
+    }
+   }
+  },
+  {
+   "id": "mDec000001",
+   "forum": "TideIcml26",
+   "replyto": "TideIcml26",
+   "domain": "ICML.cc/2026/Conference",
+   "version": 2,
+   "invitations": [
+    "ICML.cc/2026/Conference/Submission555/-/Decision"
+   ],
+   "signatures": [
+    "ICML.cc/2026/Conference/Program_Chairs"
+   ],
+   "readers": [
+    "ICML.cc/2026/Conference/Program_Chairs",
+    "ICML.cc/2026/Conference/Submission555/Senior_Area_Chairs",
+    "ICML.cc/2026/Conference/Submission555/Area_Chairs",
+    "ICML.cc/2026/Conference/Submission555/Authors"
+   ],
+   "writers": [
+    "ICML.cc/2026/Conference"
+   ],
+   "cdate": 1777629600000,
+   "tcdate": 1777629600000,
+   "mdate": 1777629600000,
+   "tmdate": 1777629600000,
+   "content": {
+    "title": {
+     "value": "Paper Decision"
+    },
+    "decision": {
+     "value": "Reject"
+    }
+   }
+  }
+ ],
+ "count": 5
+}

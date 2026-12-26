@@ -1,0 +1,154 @@
+{
+ "notes": [
+  {
+   "id": "MosaicKite",
+   "forum": "MosaicKite",
+   "number": 19,
+   "domain": "KiteConf.org/2027/Research_Track",
+   "version": 2,
+   "invitations": [
+    "KiteConf.org/2027/Research_Track/-/Submission",
+    "KiteConf.org/2027/Research_Track/-/Edit"
+   ],
+   "signatures": [
+    "KiteConf.org/2027/Research_Track/Submission19/Authors"
+   ],
+   "readers": [
+    "KiteConf.org/2027/Research_Track/Program_Chairs",
+    "KiteConf.org/2027/Research_Track/Submission19/Senior_Area_Chairs",
+    "KiteConf.org/2027/Research_Track/Submission19/Area_Chairs",
+    "KiteConf.org/2027/Research_Track/Submission19/Authors"
+   ],
+   "writers": [
+    "KiteConf.org/2027/Research_Track"
+   ],
+   "cdate": 1790848800000,
+   "tcdate": 1790848800000,
+   "mdate": 1790848800000,
+   "tmdate": 1790848800000,
+   "content": {
+    "title": {
+     "value": "Mosaic for Kites"
+    },
+    "authors": {
+     "value": [
+      "Ben Sample"
+     ]
+    },
+    "authorids": {
+     "value": [
+      "~Ben_Sample2"
+     ]
+    },
+    "abstract": {
+     "value": "Kites made of tiles."
+    },
+    "venue": {
+     "value": "KITE 2027 Research Track Submission"
+    },
+    "venueid": {
+     "value": "KiteConf.org/2027/Research_Track/Submission"
+    }
+   }
+  },
+  {
+   "id": "kRev1one01",
+   "forum": "MosaicKite",
+   "replyto": "MosaicKite",
+   "domain": "KiteConf.org/2027/Research_Track",
+   "version": 2,
+   "invitations": [
+    "KiteConf.org/2027/Research_Track/Submission19/-/Referee_Report"
+   ],
+   "signatures": [
+    "KiteConf.org/2027/Research_Track/Submission19/Referee_One1"
+   ],
+   "readers": [
+    "KiteConf.org/2027/Research_Track/Program_Chairs",
+    "KiteConf.org/2027/Research_Track/Submission19/Senior_Area_Chairs",
+    "KiteConf.org/2027/Research_Track/Submission19/Area_Chairs",
+    "KiteConf.org/2027/Research_Track/Submission19/Authors"
+   ],
+   "writers": [
+    "KiteConf.org/2027/Research_Track"
+   ],
+   "cdate": 1793872800000,
+   "tcdate": 1793872800000,
+   "mdate": 1793872800000,
+   "tmdate": 1793872800000,
+   "content": {
+    "Paper_Summary": {
+     "value": "Kites."
+    },
+    "Overall_Merit": {
+     "value": "3. Weak accept"
+    },
+    "Novelty": {
+     "value": 4
+    },
+    "Reviewer_Expertise": {
+     "value": "2. Some familiarity"
+    },
+    "Comments_for_Authors": {
+     "value": "3 typos: see the margin notes."
+    },
+    "Hours_Spent": {
+     "value": 6
+    },
+    "Would_Read_Again": {
+     "value": true
+    }
+   }
+  },
+  {
+   "id": "kRev2two02",
+   "forum": "MosaicKite",
+   "replyto": "MosaicKite",
+   "domain": "KiteConf.org/2027/Research_Track",
+   "version": 2,
+   "invitations": [
+    "KiteConf.org/2027/Research_Track/Submission19/-/Referee_Report"
+   ],
+   "signatures": [
+    "KiteConf.org/2027/Research_Track/Submission19/Referee_Two2"
+   ],
+   "readers": [
+    "KiteConf.org/2027/Research_Track/Program_Chairs",
+    "KiteConf.org/2027/Research_Track/Submission19/Senior_Area_Chairs",
+    "KiteConf.org/2027/Research_Track/Submission19/Area_Chairs",
+    "KiteConf.org/2027/Research_Track/Submission19/Authors"
+   ],
+   "writers": [
+    "KiteConf.org/2027/Research_Track"
+   ],
+   "cdate": 1793959200000,
+   "tcdate": 1793959200000,
+   "mdate": 1793959200000,
+   "tmdate": 1793959200000,
+   "content": {
+    "Paper_Summary": {
+     "value": "Tiles that fly."
+    },
+    "Overall_Merit": {
+     "value": "2. Weak reject"
+    },
+    "Novelty": {
+     "value": 2.5
+    },
+    "Reviewer_Expertise": {
+     "value": "4. Expert"
+    },
+    "Comments_for_Authors": {
+     "value": "The wind model is missing."
+    },
+    "Hours_Spent": {
+     "value": 3
+    },
+    "Would_Read_Again": {
+     "value": true
+    }
+   }
+  }
+ ],
+ "count": 3
+}

@@ -1,0 +1,85 @@
+/* The import pages: what app.css does not have. Uses its tokens only, so the dark theme needs nothing here. */
+
+.import-page { max-width: 776px; }
+.import-page.slim { max-width: 560px; }
+.lead { margin-top: 8px; font-size: 15px; line-height: 22px; }
+
+/* One of the three ways in, and one part of the preview. */
+.way { margin-top: 20px; padding: 20px; border-radius: 14px; box-shadow: var(--ring-soft); scroll-margin-top: 56px; }
+.way.form { padding: 20px; }
+.way-head { display: flex; gap: 12px; }
+.way-title { font: 520 16px/22px var(--sans); }
+.part-title { font: 520 14px/20px var(--sans); margin: 20px 0 6px; }
+.way-action, .way > .banner { margin-top: 16px; }
+.banner.row > .grow { flex-basis: 220px; }          /* so that the buttons wrap before the text gets narrow */
+
+.how { counter-reset: step; margin-top: 16px; display: grid; gap: 10px; }
+.how li { counter-increment: step; position: relative; padding-left: 28px; }
+.how li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--fill-2); color: var(--text-2); font: 500 12px/20px var(--sans); text-align: center; }
+kbd { padding: 0 5px; border-radius: 4px; background: var(--fill-2); font: 12px/18px var(--sans); white-space: nowrap; }
+
+.sees { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; margin-top: 16px; padding-top: 16px; box-shadow: inset 0 1px 0 var(--line-soft); font-size: 13px; line-height: 18px; color: var(--text-2); }
+.sees dt { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; font-weight: 520; color: var(--text); }
+@media (max-width: 640px) { .way { padding: 16px; } .sees { grid-template-columns: minmax(0, 1fr); } }
+
+/* The drop zone is an ordinary form; the script only adds dropping. */
+.drop { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; margin-top: 16px; padding: 24px 16px; border-radius: 12px; border: 1px dashed var(--line-strong); background: var(--fill-1); text-align: center; transition: background-color 60ms, border-color 60ms; }
+.drop > svg.icon { width: 24px; height: 24px; color: var(--text-2); }
+.drop .field.file { width: auto; max-width: 100%; }
+.drop ::file-selector-button { height: 24px; margin-right: 8px; padding: 0 8px; border: 0; border-radius: 6px; background: var(--fill-3); color: inherit; font: 435 13px/17px var(--sans); cursor: pointer; }
+.drop.over { border-color: var(--accent); background: var(--accent-bg); }
+.drop-problem { color: var(--danger-text); font-size: 13px; line-height: 17px; }
+.drop-problem:empty { display: none; }
+
+.drag-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
+.drag { cursor: grab; box-shadow: 0 0 0 1px var(--line-strong); }
+.drag:active { cursor: grabbing; }
+.drag-row.told [data-drag-help] { color: var(--danger-text); font-weight: 520; }
+
+.more { margin-top: 12px; }
+.more > summary { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; margin-left: -8px; border-radius: 8px; color: var(--text-2); font-weight: 435; cursor: pointer; list-style: none; }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::before { content: ""; width: 6px; height: 6px; margin-right: 2px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform 60ms; }
+.more[open] > summary::before { transform: rotate(45deg); }
+.more > summary:hover { background: var(--fill-2); color: var(--text); }
+.more > summary ~ * { margin-top: 8px; }
+.browsers { display: grid; gap: 10px; }
+.browsers > div { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 2px 12px; }
+.browsers dt { font-weight: 520; }
+.browsers .btn { margin-left: 4px; }
+@media (max-width: 640px) { .browsers > div { grid-template-columns: minmax(0, 1fr); } }
+.address > * + * { margin-top: 8px; }
+@media (max-width: 640px) { .address .row { flex-wrap: wrap; } .address .row .field { flex-basis: 100%; } }
+
+/* The preview */
+.hint.warn { display: flex; gap: 6px; color: var(--warning-text); }
+.changes { margin-top: 0; color: var(--text); }
+.facts li { overflow-wrap: anywhere; }
+.review { padding: 16px 0; box-shadow: 0 1px 0 var(--line-soft); }
+.review:last-child { padding-bottom: 0; box-shadow: none; }
+.scores { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 12px; margin-top: 12px; }
+.scores .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scores .field:invalid { box-shadow: 0 0 0 1px var(--danger); }
+.part { font: 520 14px/20px var(--sans); margin: 16px 0 0; }
+.prose { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 22px; }
+.prose + .prose { margin-top: 12px; }
+.comment { padding: 12px 0 16px; }
+.comment .part { margin: 0; }
+.none { margin-top: 8px; }
+.comment + .comment { box-shadow: inset 0 1px 0 var(--line-soft); }
+.import-bar { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; gap: 8px; margin-top: 20px; padding: 12px 0; background: var(--page); box-shadow: inset 0 1px 0 var(--line-soft); }
+.import-bar .btn { height: 32px; padding: 0 12px; }
+.btn:disabled { opacity: .5; }
+body:has(.import-bar) .toasts { bottom: 76px; }
+
+/* Signing in, and the list of papers */
+.plain, .plain legend { margin: 0; padding: 0; border: 0; min-width: 0; }
+.plain legend { margin-bottom: 8px; }
+.field.code { font: 16px/24px var(--mono); letter-spacing: .08em; height: 36px; max-width: 240px; }
+.picks { display: flex; flex-direction: column; }
+.pick { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; margin: 0 -12px; border-radius: 12px; cursor: pointer; }
+.pick:hover { background: var(--fill-1); }
+.pick input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--primary); flex-shrink: 0; }
+.pick .rc-title { display: block; }
+.pick .meta { margin-top: 2px; }
+.pick:has(input:checked) { background: var(--fill-2); }

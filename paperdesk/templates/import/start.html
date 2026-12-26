@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% set nav = 'import' %}
+{% block title %}Import from OpenReview · Paperdesk{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/import.css') }}">{% endblock %}
+
+{% macro head(name, title, badge, choose, first=false) %}
+<div class="way-head">
+  <span class="tile">{{ icon(name) }}</span>
+  <div class="grow">
+    <div class="row wrap"><h2 class="way-title">{{ title }}</h2>{% if first %}<span class="badge tone-solid">Start here</span>{% endif %}<span class="badge">{{ badge }}</span></div>
+    <p class="t2">{{ choose }}</p>
+  </div>
+</div>
+{% endmacro %}
+{% macro sees(yes, no) %}
+<dl class="sees">
+  <div><dt>{{ icon('eye') }}What it sees</dt><dd>{{ yes }}</dd></div>
+  <div><dt>{{ icon('x') }}What it cannot see</dt><dd>{{ no }}</dd></div>
+</dl>
+{% endmacro %}
+
+{% block content %}
+<div class="page import-page">
+  <h1 class="title">Import from OpenReview</h1>
+  <p class="t2 lead">Bring in a submission with its reviews, meta-review and decision. There are three ways. If you are not sure, take the first one: it needs no preparation and takes a minute.</p>
+  {% if target %}
+  <div class="banner row wrap" style="margin-top:16px">{{ icon('file-text') }}<span class="grow">You are importing into <strong>{{ target.name }}</strong>. You can still choose another paper in the preview.</span>
+    <a class="btn btn-ghost btn-xs" href="{{ url_for('imports.start') }}">Not only this paper</a></div>
+  {% endif %}
+
+  <section class="way" id="upload">
+    {{ head('file-up', 'Upload the page', 'No account needed', 'Choose this for one paper, right now.', first=true) }}
+    <ol class="how">
+      <li>Open your paper's page on OpenReview, signed in as usual, and check that all reviews are open on it.</li>
+      <li>Print it (<kbd>Ctrl</kbd> <kbd>P</kbd>, on a Mac <kbd>⌘</kbd> <kbd>P</kbd>) in Chrome, Edge or Firefox and choose “Save as PDF” in the browser's own print window.</li>
+      <li>Drop the file here. You see what was found before anything is saved.</li>
+    </ol>
+    {% if problem %}<div class="banner tone-danger" role="alert" tabindex="-1" data-focus><div class="banner-title">This file was not imported</div><div class="banner-body">{{ problem }}</div></div>{% endif %}
+    <form method="post" action="{{ url_for('imports.file') }}" enctype="multipart/form-data" class="drop" data-drop>{{ csrf_field() }}
+      {% if target %}<input type="hidden" name="paper" value="{{ target.slug }}">{% endif %}
+      {{ icon('upload') }}
+      <label for="i-file"><strong data-drop-text>Choose the PDF or JSON file</strong><br><span class="t2 small">Up to 32 MB</span></label>
+      <input class="field file" id="i-file" name="file" type="file" accept=".pdf,.json,application/pdf,application/json" required>
+      <button class="btn btn-primary" data-busy="Reading the file…" data-drop-button>Read this file</button>
+      <p class="drop-problem" data-drop-problem role="alert"></p>
+    </form>
+    {{ sees('The scores, the review texts, the meta-review and the decision, as printed.',
+            'Replies that were collapsed or not loaded when you printed, and sometimes the dates. For news, print the page again.') }}
+  </section>
+
+  <section class="way" id="browser">
+    {{ head('bookmark', 'From your browser', 'No password', 'Choose this when you come back for news now and then. You set it up once.') }}
+    {% if bookmark %}
+    <ol class="how">
+      <li>Drag this button to your bookmarks bar:
+        <span class="drag-row"><a class="btn btn-secondary drag" href="{{ bookmark }}" data-drag title="Drag me to the bookmarks bar">{{ icon('bookmark') }}Send to Paperdesk</a>
+        <span class="t2 small" data-drag-help>Drag it, do not click it.</span></span></li>
+      <li>Open your paper's page on OpenReview, signed in, and click the bookmark there.</li>
+      <li>The page changes to Paperdesk and shows what was found. Nothing is saved until you confirm.</li>
+    </ol>
+    <details class="more">
+      <summary>How do I get it onto the bookmarks bar?</summary>
+      <dl class="browsers">
+        <div><dt>Chrome, Edge</dt><dd>Show the bar with <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd> (Mac: <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>B</kbd>) and drag the button onto it.</dd></div>
+        <div><dt>Firefox</dt><dd>The same keys and the same drag. Or right-click the button and choose “Bookmark Link”.</dd></div>
+        <div><dt>Safari</dt><dd>Show the favourites bar with <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>B</kbd> and drag the button onto it. This is not tested with Safari yet: if nothing happens, upload the page instead.</dd></div>
+        <div><dt>Without dragging</dt><dd>Copy the code, add a bookmark by hand and paste the code as its address. <button type="button" class="btn btn-secondary btn-xs" data-copy="{{ bookmark }}">{{ icon('copy') }}Copy the code</button></dd></div>
+      </dl>
+      <p class="hint">The bookmark holds a key that lets it add previews to this Paperdesk, so keep it to yourself. It works while Paperdesk runs at this address (port {{ port }}). If the port changes, drag the button again.</p>
+    </details>
+    {% else %}
+    <div class="banner tone-warning"><div class="banner-title">The bookmark is not available at this address</div>
+      <div class="banner-body">OpenReview only allows a page to be sent to the same computer. Open Paperdesk at <code>127.0.0.1</code> on the computer where it runs, or through an SSH tunnel, or use the address below.</div></div>
+    {% endif %}
+    <details class="more" id="address" {{ 'open' if link_problem or request.args.get('link') }}>
+      <summary>No bookmarks? Copy an address instead</summary>
+      <p>OpenReview can show the same data as a plain file. Get the address here, <strong>paste</strong> it into a new tab while you are signed in, save the page (<kbd>Ctrl</kbd> <kbd>S</kbd>) and upload it above. It has to be pasted: a normal link would open without your sign-in.</p>
+      <form method="get" action="{{ url_for('imports.start') }}#address" class="address" data-address>
+        {% if target %}<input type="hidden" name="paper" value="{{ target.slug }}">{% endif %}
+        <label class="lbl" for="i-link">Address of your paper's page</label>
+        <div class="row"><input class="field grow" id="i-link" name="link" value="{{ link }}" placeholder="https://openreview.net/forum?id=…" autocomplete="off" spellcheck="false" required>
+          <button class="btn btn-secondary">{{ icon('copy') }}Copy address</button></div>
+        <p class="drop-problem" data-address-problem role="alert">{% if link_problem %}This is not the address of a paper's page. It looks like https://openreview.net/forum?id=…{% endif %}</p>
+        <div data-address-result {{ 'hidden' if not address }}><label class="lbl" for="i-address">Paste this into a new tab</label>
+          <input class="field mono" id="i-address" value="{{ address }}" readonly></div>
+      </form>
+      <p class="hint">If OpenReview shows a check page or says you are not allowed, sign in on openreview.net first and paste the address again.</p>
+    </details>
+    {{ sees('Everything your account can read on that page: scores, texts, decision, comments and exact dates.',
+            'Your other papers. News does not arrive by itself either: click the bookmark again to look.') }}
+  </section>
+
+  <section class="way" id="connect">
+    {{ head('key-round', 'Connect your account', 'Your password, once', 'Choose this for many papers, or to look for news with one button.') }}
+    {% if account.connected %}
+    <div class="banner row wrap way-action">{{ icon('circle-check') }}<span class="grow">Connected{% if account.name or account.profile %} as <strong>{{ account.name or account.profile }}</strong>{% endif %}{% if account.expires %} until {{ account.expires|day }}{% endif %}</span>
+      <a class="btn btn-primary" href="{{ url_for('imports.openreview_papers') }}">{{ icon('list-checks') }}Choose from your papers</a>
+      <form method="post" action="{{ url_for('imports.disconnect') }}">{{ csrf_field() }}<button class="btn btn-ghost">Disconnect</button></form></div>
+    {% else %}
+    <div class="row wrap way-action"><a class="btn btn-secondary" href="{{ url_for('imports.connect') }}">{{ icon('key-round') }}{{ 'Connect again' if account.expired else 'Connect account' }}</a>
+      {% if account.expired %}<span class="t2">Your last connection has ended. They last up to 7 days.</span>{% endif %}</div>
+    {% endif %}
+    {{ sees('All your submissions, with everything you may read as their author. Each imported paper gets a “Check OpenReview” button.',
+            'Papers that do not list you as an author, and whatever the venue has not released to authors yet.') }}
+    <p class="hint">You type your OpenReview password once and it is not stored. What stays, for up to 7 days, is a token that can act as you there. On a shared computer, take one of the first two ways.</p>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/import.js') }}"></script>{% endblock %}

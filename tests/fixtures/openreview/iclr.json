@@ -1,0 +1,564 @@
+{
+ "notes": [
+  {
+   "id": "TiDePool07",
+   "forum": "TiDePool07",
+   "number": 707,
+   "domain": "ICLR.cc/2027/Conference",
+   "version": 2,
+   "invitations": [
+    "ICLR.cc/2027/Conference/-/Submission",
+    "ICLR.cc/2027/Conference/-/Edit"
+   ],
+   "signatures": [
+    "ICLR.cc/2027/Conference/Submission707/Authors"
+   ],
+   "readers": [
+    "everyone"
+   ],
+   "writers": [
+    "ICLR.cc/2027/Conference"
+   ],
+   "cdate": 1790244000000,
+   "tcdate": 1790244000000,
+   "mdate": 1794477600000,
+   "tmdate": 1794477600000,
+   "content": {
+    "title": {
+     "value": "Tidepool: Learning From Small Pools of Data"
+    },
+    "authors": {
+     "value": [
+      {
+       "fullname": "Ada Example",
+       "username": "~Ada_Example1"
+      },
+      {
+       "fullname": "Chi Placeholder",
+       "username": "~Chi_Placeholder1"
+      }
+     ]
+    },
+    "keywords": {
+     "value": [
+      "small data",
+      "transfer"
+     ]
+    },
+    "TLDR": {
+     "value": "Small pools can be enough."
+    },
+    "abstract": {
+     "value": "We study how far a model gets with a small pool of data."
+    },
+    "primary_area": {
+     "value": "transfer learning, meta learning, and lifelong learning"
+    },
+    "pdf": {
+     "value": "/pdf/fedcba9876543210.pdf"
+    },
+    "venue": {
+     "value": "ICLR 2027 Conference Submission"
+    },
+    "venueid": {
+     "value": "ICLR.cc/2027/Conference/Submission"
+    }
+   }
+  },
+  {
+   "id": "iRev1kLm01",
+   "forum": "TiDePool07",
+   "replyto": "TiDePool07",
+   "domain": "ICLR.cc/2027/Conference",
+   "version": 2,
+   "invitations": [
+    "ICLR.cc/2027/Conference/Submission707/-/Official_Review"
+   ],
+   "signatures": [
+    "ICLR.cc/2027/Conference/Submission707/Reviewer_kLm1"
+   ],
+   "readers": [
+    "everyone"
+   ],
+   "writers": [
+    "ICLR.cc/2027/Conference"
+   ],
+   "cdate": 1793354400000,
+   "tcdate": 1793354400000,
+   "mdate": 1794477600000,
+   "tmdate": 1794477600000,
+   "content": {
+    "paper_summary": {
+     "value": "The paper studies learning from small pools of data."
+    },
+    "critical_strengths": {
+     "value": "- Careful experiments.\n- The limits are stated."
+    },
+    "critical_weaknesses": {
+     "value": "- The largest model has only 1B parameters."
+    },
+    "questions_for_authors": {
+     "value": "How does the pool size interact with $\\beta$?"
+    },
+    "soundness": {
+     "value": 3
+    },
+    "presentation": {
+     "value": 3
+    },
+    "informativeness": {
+     "value": 3
+    },
+    "flag_for_ethics_review": {
+     "value": [
+      "No ethics review needed."
+     ]
+    },
+    "rating": {
+     "value": 6
+    },
+    "confidence": {
+     "value": 4
+    },
+    "code_of_conduct": {
+     "value": "Yes"
+    }
+   },
+   "details": {
+    "presentation": [
+     {
+      "name": "paper_summary",
+      "order": 1,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "critical_strengths",
+      "order": 2,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "critical_weaknesses",
+      "order": 3,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "questions_for_authors",
+      "order": 4,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "soundness",
+      "order": 5,
+      "type": "integer",
+      "description": "3 good"
+     },
+     {
+      "name": "presentation",
+      "order": 6,
+      "type": "integer",
+      "description": "3 good"
+     },
+     {
+      "name": "informativeness",
+      "order": 7,
+      "type": "integer",
+      "description": "3 good"
+     },
+     {
+      "name": "flag_for_ethics_review",
+      "order": 8,
+      "type": "integer",
+      "description": null
+     },
+     {
+      "name": "rating",
+      "order": 9,
+      "type": "integer",
+      "description": "6: marginally above the acceptance threshold"
+     },
+     {
+      "name": "confidence",
+      "order": 10,
+      "type": "integer",
+      "description": "4: You are confident in your assessment, but not absolutely certain."
+     },
+     {
+      "name": "code_of_conduct",
+      "order": 11,
+      "type": "string",
+      "description": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "iRev2nOp02",
+   "forum": "TiDePool07",
+   "replyto": "TiDePool07",
+   "domain": "ICLR.cc/2027/Conference",
+   "version": 2,
+   "invitations": [
+    "ICLR.cc/2027/Conference/Submission707/-/Official_Review"
+   ],
+   "signatures": [
+    "ICLR.cc/2027/Conference/Submission707/Reviewer_nOp2"
+   ],
+   "readers": [
+    "everyone"
+   ],
+   "writers": [
+    "ICLR.cc/2027/Conference"
+   ],
+   "cdate": 1793527200000,
+   "tcdate": 1793527200000,
+   "mdate": 1794477600000,
+   "tmdate": 1794477600000,
+   "content": {
+    "paper_summary": {
+     "value": "Small pools, transfer, three tasks."
+    },
+    "critical_strengths": {
+     "value": "The question is important."
+    },
+    "critical_weaknesses": {
+     "value": "**Soundness.** The main table compares methods with different budgets."
+    },
+    "questions_for_authors": {
+     "value": "Could the authors report the budget of every run?"
+    },
+    "soundness": {
+     "value": 2
+    },
+    "presentation": {
+     "value": 3
+    },
+    "informativeness": {
+     "value": 2
+    },
+    "flag_for_ethics_review": {
+     "value": [
+      "No ethics review needed."
+     ]
+    },
+    "rating": {
+     "value": 5
+    },
+    "confidence": {
+     "value": 3
+    },
+    "code_of_conduct": {
+     "value": "Yes"
+    }
+   },
+   "details": {
+    "presentation": [
+     {
+      "name": "paper_summary",
+      "order": 1,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "critical_strengths",
+      "order": 2,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "critical_weaknesses",
+      "order": 3,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "questions_for_authors",
+      "order": 4,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "soundness",
+      "order": 5,
+      "type": "integer",
+      "description": "2 fair"
+     },
+     {
+      "name": "presentation",
+      "order": 6,
+      "type": "integer",
+      "description": "3 good"
+     },
+     {
+      "name": "informativeness",
+      "order": 7,
+      "type": "integer",
+      "description": "2 fair"
+     },
+     {
+      "name": "flag_for_ethics_review",
+      "order": 8,
+      "type": "integer",
+      "description": null
+     },
+     {
+      "name": "rating",
+      "order": 9,
+      "type": "integer",
+      "description": "5: marginally below the acceptance threshold"
+     },
+     {
+      "name": "confidence",
+      "order": 10,
+      "type": "integer",
+      "description": "3: You are fairly confident in your assessment."
+     },
+     {
+      "name": "code_of_conduct",
+      "order": 11,
+      "type": "string",
+      "description": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "iRev3qRs03",
+   "forum": "TiDePool07",
+   "replyto": "TiDePool07",
+   "domain": "ICLR.cc/2027/Conference",
+   "version": 2,
+   "invitations": [
+    "ICLR.cc/2027/Conference/Submission707/-/Official_Review"
+   ],
+   "signatures": [
+    "ICLR.cc/2027/Conference/Submission707/Reviewer_qRs3"
+   ],
+   "readers": [
+    "everyone"
+   ],
+   "writers": [
+    "ICLR.cc/2027/Conference"
+   ],
+   "cdate": 1793613600000,
+   "tcdate": 1793613600000,
+   "mdate": 1794477600000,
+   "tmdate": 1794477600000,
+   "content": {
+    "paper_summary": {
+     "value": "A study of pool sizes."
+    },
+    "critical_strengths": {
+     "value": "The writing is clear."
+    },
+    "critical_weaknesses": {
+     "value": "The theory section does not connect to the experiments."
+    },
+    "questions_for_authors": {
+     "value": "None."
+    },
+    "soundness": {
+     "value": 2
+    },
+    "presentation": {
+     "value": 2
+    },
+    "informativeness": {
+     "value": 2
+    },
+    "flag_for_ethics_review": {
+     "value": [
+      "No ethics review needed."
+     ]
+    },
+    "rating": {
+     "value": 3
+    },
+    "confidence": {
+     "value": 2
+    },
+    "code_of_conduct": {
+     "value": "Yes"
+    }
+   },
+   "details": {
+    "presentation": [
+     {
+      "name": "paper_summary",
+      "order": 1,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "critical_strengths",
+      "order": 2,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "critical_weaknesses",
+      "order": 3,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "questions_for_authors",
+      "order": 4,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "soundness",
+      "order": 5,
+      "type": "integer",
+      "description": "2 fair"
+     },
+     {
+      "name": "presentation",
+      "order": 6,
+      "type": "integer",
+      "description": "2 fair"
+     },
+     {
+      "name": "informativeness",
+      "order": 7,
+      "type": "integer",
+      "description": "2 fair"
+     },
+     {
+      "name": "flag_for_ethics_review",
+      "order": 8,
+      "type": "integer",
+      "description": null
+     },
+     {
+      "name": "rating",
+      "order": 9,
+      "type": "integer",
+      "description": "3: reject, not good enough"
+     },
+     {
+      "name": "confidence",
+      "order": 10,
+      "type": "integer",
+      "description": "2: You are willing to defend your assessment, but it is quite likely that you did not understand the central parts of the submission."
+     },
+     {
+      "name": "code_of_conduct",
+      "order": 11,
+      "type": "string",
+      "description": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "iComA1nsw1",
+   "forum": "TiDePool07",
+   "replyto": "TiDePool07",
+   "domain": "ICLR.cc/2027/Conference",
+   "version": 2,
+   "invitations": [
+    "ICLR.cc/2027/Conference/Submission707/-/Official_Comment"
+   ],
+   "signatures": [
+    "ICLR.cc/2027/Conference/Submission707/Authors"
+   ],
+   "readers": [
+    "everyone"
+   ],
+   "writers": [
+    "ICLR.cc/2027/Conference"
+   ],
+   "cdate": 1795168800000,
+   "tcdate": 1795168800000,
+   "mdate": 1795168800000,
+   "tmdate": 1795168800000,
+   "content": {
+    "title": {
+     "value": "Response to all reviewers"
+    },
+    "comment": {
+     "value": "We thank the reviewers. The budgets are now in Table 5."
+    }
+   },
+   "details": {
+    "presentation": [
+     {
+      "name": "title",
+      "order": 1,
+      "type": "string"
+     },
+     {
+      "name": "comment",
+      "order": 2,
+      "type": "string",
+      "markdown": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "iComP1ubl1",
+   "forum": "TiDePool07",
+   "replyto": "TiDePool07",
+   "domain": "ICLR.cc/2027/Conference",
+   "version": 2,
+   "invitations": [
+    "ICLR.cc/2027/Conference/Submission707/-/Public_Comment"
+   ],
+   "signatures": [
+    "~Dana_Reader1"
+   ],
+   "readers": [
+    "everyone"
+   ],
+   "writers": [
+    "ICLR.cc/2027/Conference"
+   ],
+   "cdate": 1795341600000,
+   "tcdate": 1795341600000,
+   "mdate": 1795341600000,
+   "tmdate": 1795341600000,
+   "content": {
+    "title": {
+     "value": "A related paper"
+    },
+    "comment": {
+     "value": "You may want to cite our work on ponds."
+    }
+   },
+   "details": {
+    "presentation": [
+     {
+      "name": "title",
+      "order": 1,
+      "type": "string"
+     },
+     {
+      "name": "comment",
+      "order": 2,
+      "type": "string",
+      "markdown": true
+     }
+    ]
+   }
+  }
+ ],
+ "count": 6
+}

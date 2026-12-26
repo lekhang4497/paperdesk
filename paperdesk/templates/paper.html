@@ -1,0 +1,641 @@
+{% extends "base.html" %}
+{% set nav = 'papers' %}
+{% block title %}{{ paper.name }} · Paperdesk{% endblock %}
+
+{% macro close_x() %}<button type="button" class="btn btn-icon btn-ghost" data-close aria-label="Close">{{ icon('x') }}</button>{% endmacro %}
+{% macro dialog_head(title, desc='') %}
+<div class="dialog-head"><div><div class="dialog-title">{{ title }}</div>{% if desc %}<div class="dialog-desc">{{ desc }}</div>{% endif %}</div>{{ close_x() }}</div>
+{% endmacro %}
+{% macro dialog_foot(label, busy='') %}
+<div class="dialog-foot"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" {% if busy %}data-busy="{{ busy }}"{% endif %}>{{ label }}</button></div>
+{% endmacro %}
+{% macro score_input(f) %}
+<div><label class="lbl" for="score-{{ f.key }}">{{ f.label }} ({{ f.min }}–{{ f.max }})</label>
+  <input class="field num" id="score-{{ f.key }}" name="score_{{ f.key }}" type="number" min="{{ f.min }}" max="{{ f.max }}" step="{{ f.step }}"></div>
+{% endmacro %}
+{% macro aoe_check(checked=false) %}
+<div class="checks"><label class="check"><input type="checkbox" name="aoe" value="1" {{ 'checked' if checked }}><span>Anywhere on Earth (AoE)</span></label></div>
+<p class="hint">Leave this off when the day ends at your own midnight. Conferences usually mean AoE.</p>
+{% endmacro %}
+{# The way to news from OpenReview: one click when the account is connected, else the import page. #}
+{% macro openreview_button(cls='btn-secondary') %}
+{% if can_check %}
+<form method="post" action="{{ url_for('imports.resync', slug=paper.slug) }}">{{ csrf_field() }}<button class="btn {{ cls }}" data-busy="Checking…">{{ icon('refresh-cw') }}Check OpenReview</button></form>
+{% else %}
+<a class="btn {{ cls }}" href="{{ url_for('imports.start', paper=paper.slug) }}">{{ icon('inbox') }}Import from OpenReview</a>
+{% endif %}
+{% endmacro %}
+{% macro rate_chip(rate) %}{% if rate %}<span class="chip num" title="Acceptance rate in {{ rate.year }}">{{ rate.rate|pct1 }} accepted in {{ rate.year }}</span>{% endif %}{% endmacro %}
+
+{% block topbar %}
+<div class="topbar">
+  <button class="btn btn-icon big only-mobile" data-action="sidebar" aria-label="Open navigation">{{ icon('menu') }}</button>
+  <div class="crumbs grow"><a href="{{ url_for('papers.index') }}">Papers</a><span class="sep">/</span><span class="clamp-1">{{ paper.name }}</span></div>
+  <button class="btn btn-ghost" data-open="dlg-details" aria-label="Edit details">{{ icon('pencil') }}<span class="not-mobile">Edit details</span></button>
+  <details class="menu">
+    <summary class="btn btn-icon" aria-label="More actions">{{ icon('ellipsis') }}</summary>
+    <div class="menu-pop">
+      <button class="menu-item" data-open="dlg-note">{{ icon('notebook-pen') }}Add a note</button>
+      <button class="menu-item" data-open="dlg-deadline">{{ icon('calendar-plus') }}Add a deadline</button>
+      <a class="menu-item" href="{{ url_for('imports.start', paper=paper.slug) }}">{{ icon('inbox') }}Import from OpenReview</a>
+      {% if sub and paper.status not in ('accepted', 'published') %}<button class="menu-item" data-open="dlg-import">{{ icon('folder') }}Import from a folder</button>{% endif %}
+      {% if can_reopen %}
+      <form method="post" action="{{ url_for('papers.reopen', slug=paper.slug) }}" data-confirm="{{ 'Set the paper back to accepted?' if paper.status == 'published' else 'Remove the last recorded outcome?' }}">{{ csrf_field() }}
+        <button class="menu-item">{{ icon('undo-2') }}{{ 'Undo “Published”' if paper.status == 'published' else 'Undo last outcome' }}</button></form>
+      {% endif %}
+      <div class="menu-sep"></div>
+      <form method="post" action="{{ url_for('papers.delete', slug=paper.slug) }}" data-confirm="Remove {{ paper.name }} from Paperdesk? Its own folders are not touched, and the record is kept in .local/trash.">{{ csrf_field() }}
+        <button class="menu-item danger">{{ icon('trash-2') }}Remove from Paperdesk</button></form>
+    </div>
+  </details>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="page wide">
+<div class="detail">
+<div>
+  <h1 class="doc-title">{{ paper.name }}</h1>
+  {% if paper.title %}<p class="t2" style="font-size:15px;line-height:21px;margin-top:4px">{{ paper.title }}</p>{% endif %}
+  <div class="chips" style="margin-top:12px">
+    <span class="badge tone-{{ status.tone }}">{{ status.label }}</span>
+    {% if sub and paper.status != 'preparing' %}<span class="chip">{{ venue_label(sub) }}{% if sub.number %} · #{{ sub.number }}{% endif %}</span>{% endif %}
+    {% if sub and sub.commitment.venue %}<span class="chip">Committed to {{ sub.commitment.venue }}</span>{% endif %}
+    {% if paper.round > 1 %}<span class="chip">Round {{ paper.round }}</span>{% endif %}
+    {% for a in paper.areas %}<span class="chip">{{ area_label(a) }}</span>{% endfor %}
+  </div>
+
+  <div class="steps" role="list" aria-label="Life cycle">
+    {% for name in STEPS %}
+    <div role="listitem" {% if loop.index0 == [status.step, 4]|min %}aria-current="step"{% endif %} class="step {{ 'done' if loop.index0 < status.step and not (loop.index0 == 3 and status.step > 3 and sub and not sub.rebuttal) }} {{ 'now' if loop.index0 == [status.step, 4]|min }}">
+      <div class="step-bar"></div><div class="step-name">{{ name }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if clash %}
+  <div class="banner tone-warning row wrap" style="margin-top:20px">
+    <div class="grow" style="min-width:220px"><div class="banner-title">Changed on two computers</div><div class="banner-body">Another version of this paper's submissions was set aside.</div></div>
+    <a class="btn btn-primary" href="{{ url_for('settings.conflicts') }}">Choose what to keep</a>
+  </div>
+  {% endif %}
+
+  {# ------------------------------------------------ what to do next #}
+  <div class="banner" style="margin-top:20px">
+  {% if paper.status == 'preparing' %}
+    <div class="banner-title">{% if past %}Preparing round {{ paper.round }}{% else %}Preparing the submission{% endif %}</div>
+    <div class="banner-body">{% if past %}{% set last = past[-1] %}{% if last.decision.result %}{{ result_info(last.decision.result).label }} at {{ last.commitment.venue or venue_label(last) }}{% if last.decision.date %} on {{ last.decision.date|day }}{% endif %}. {% endif %}{% endif %}Record the submission when the paper goes out. If it is on OpenReview already, import it with its reviews.</div>
+    <div class="banner-actions"><button class="btn btn-primary" data-open="dlg-submit">{{ icon('send') }}Record a submission</button>
+      <a class="btn btn-secondary" href="{{ url_for('imports.start', paper=paper.slug) }}">{{ icon('inbox') }}Import from OpenReview</a></div>
+  {% elif paper.status == 'submitted' %}
+    <div class="banner-title">Under review at {{ venue_label(sub) }}</div>
+    <div class="banner-body">Submitted {{ sub.submitted|day(true) if sub.submitted else 'on an unknown date' }}.{% if ahead(cycle, 'reviews_due') %} Reviews are due {{ cycle.reviews_due|day }} (AoE).{% endif %}{% if ahead(cycle, 'response_end') %} The author response runs {{ cycle.response_start|day }} to {{ cycle.response_end|day }} (AoE).{% endif %}</div>
+    <div class="banner-actions">
+      {{ openreview_button('btn-primary') }}
+      <button class="btn btn-secondary" data-open="dlg-review">{{ icon('plus') }}Add a review by hand</button>
+      <button class="btn btn-ghost" data-open="dlg-decision">Record the outcome</button>
+    </div>
+  {% elif paper.status == 'reviews' %}
+    <div class="banner-title">Reviews are in from {{ venue_label(sub) }}</div>
+    <div class="banner-body">{{ sub.reviews|length }} review{{ 's' if sub.reviews|length != 1 }}.{% if ahead(cycle, 'response_end') %} The author response closes {{ cycle.response_end|day }} (AoE).{% endif %}</div>
+    <div class="banner-actions">
+      <button class="btn btn-primary" data-open="dlg-rebuttal-start">{{ icon('message-square-text') }}Start the rebuttal</button>
+      <form method="post" action="{{ url_for('papers.rebuttal', slug=paper.slug) }}" data-confirm="Go on without a rebuttal? The paper then waits for the decision.">{{ csrf_field() }}<button class="btn btn-secondary" name="step" value="skip">No rebuttal</button></form>
+      <button class="btn btn-ghost" data-open="dlg-decision">Record the outcome</button>
+    </div>
+  {% elif paper.status == 'rebuttal' %}
+    <div class="banner-title">Rebuttal in progress</div>
+    <div class="banner-body">{% if sub.rebuttal.due %}Due {{ sub.rebuttal.due|day }}{% if sub.rebuttal.tz != 'local' %} (AoE){% if due %}, which is {{ due|moment }} for you{% endif %}{% endif %}.{% if due and due.past %} <span class="badge tone-danger">{{ 'overdue' if due.days == 0 else days_text(due.days) }}</span>{% endif %}{% else %}No due date set.{% endif %}{% if sub.rebuttal.dir %} Drafts: <code>{{ sub.rebuttal.dir }}</code>{% endif %}</div>
+    <div class="banner-actions">
+      <button class="btn btn-primary" data-open="dlg-rebuttal-sent">{{ icon('check') }}Mark as sent</button>
+      <button class="btn btn-secondary" data-open="dlg-rebuttal-start">Change the due date</button>
+      <button class="btn btn-ghost" data-open="dlg-decision">Record the outcome</button>
+    </div>
+  {% elif paper.status == 'awaiting' %}
+    <div class="banner-title">Awaiting the decision{% if sub.commitment.venue %} from {{ sub.commitment.venue }}{% endif %}</div>
+    <div class="banner-body">
+      {% if sub.form == 'arr' %}
+        {% if sub.meta.date %}Meta-review received {{ sub.meta.date|day }}{% if sub.meta.score is defined %} (score {{ sub.meta.score|g }}){% endif %}.{% elif ahead(cycle, 'meta_release') %}Meta-reviews are released {{ cycle.meta_release|day }} (AoE).{% endif %}
+        {% if sub.commitment.venue %}Committed {{ sub.commitment.date|day }}.{% else %}Not committed to a venue yet.{% endif %}
+      {% else %}{% if sub.rebuttal.sent %}Rebuttal sent {{ sub.rebuttal.sent|day }}.{% endif %}{% endif %}
+      {% if sub.rebuttal and not sub.rebuttal.sent %}The rebuttal is not marked as sent.{% endif %}
+      {% if sub.form == 'arr' and sub.meta.note %}<div>Note: {{ sub.meta.note }}</div>{% endif %}
+    </div>
+    {# After ARR's meta-review nothing is decided until the paper is committed. #}
+    {% set commit_next = sub.form == 'arr' and sub.meta.date and not sub.commitment.venue %}
+    <div class="banner-actions">
+      {% if commit_next %}<button class="btn btn-primary" data-open="dlg-commit">{{ icon('send') }}Commit to a venue</button>{% endif %}
+      <button class="btn {{ 'btn-secondary' if commit_next else 'btn-primary' }}" data-open="dlg-decision">{{ icon('scale') }}Record the outcome</button>
+      {{ openreview_button() }}
+      {% if sub.form == 'arr' %}
+      <button class="btn btn-secondary" data-open="dlg-meta">Record the meta-review</button>
+      {% if not commit_next %}<button class="btn btn-secondary" data-open="dlg-commit">Commit to a venue</button>{% endif %}
+      {% endif %}
+      {% if sub.rebuttal and not sub.rebuttal.sent %}<button class="btn btn-ghost" data-open="dlg-rebuttal-sent">Mark rebuttal as sent</button>{% endif %}
+    </div>
+  {% elif paper.status == 'accepted' %}
+    <div class="banner-title">Accepted at {{ sub.commitment.venue or venue_label(sub) }}{% if sub.decision.track %} ({{ sub.decision.track }}){% endif %}</div>
+    <div class="banner-body">{% if sub.decision.date %}Decided {{ sub.decision.date|day(true) }}. {% endif %}Mark it as published once the camera-ready version is in.{% if sub.decision.note %}<div>Note: {{ sub.decision.note }}</div>{% endif %}</div>
+    <div class="banner-actions">
+      <form method="post" action="{{ url_for('papers.published', slug=paper.slug) }}">{{ csrf_field() }}<button class="btn btn-primary">{{ icon('book-open-check') }}Mark as published</button></form>
+    </div>
+  {% else %}
+    <div class="banner-title">Published at {{ sub.commitment.venue or venue_label(sub) }}</div>
+    <div class="banner-body">This paper is done.</div>
+  {% endif %}
+  </div>
+
+  {# ------------------------------------------------ reviews #}
+  {% if sub and sub.reviews %}
+  <div class="row wrap" style="justify-content:space-between;margin:40px 0 12px">
+    <h2 class="section" style="margin:0">Reviews</h2>
+    {% if paper.status not in ('accepted', 'published') %}
+    <div class="row wrap">
+      {% if paper.status != 'awaiting' %}{{ openreview_button('btn-ghost') }}{% endif %}
+      <button class="btn btn-secondary" data-open="dlg-review">{{ icon('plus') }}Add a review</button>
+    </div>
+    {% endif %}
+  </div>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Reviewer</th>{% for f in fields %}<th class="r">{{ f.label }}</th>{% endfor %}<th></th></tr></thead>
+    <tbody>
+      {% for r in sub.reviews %}
+      <tr>
+        <td>{% if r.file %}<a class="link" href="{{ url_for('papers.review', slug=paper.slug, sub_id=sub.id, by=r.reviewer) }}">{{ r.reviewer }}</a>{% else %}{{ r.reviewer }}{% endif %}</td>
+        {% for f in fields %}<td class="r">{% if r.scores[f.key] is defined %}{{ r.scores[f.key]|g }}{% else %}<span class="t3">–</span>{% endif %}</td>{% endfor %}
+        <td class="r">
+          <form method="post" action="{{ url_for('papers.review_remove', slug=paper.slug) }}" data-confirm="Remove the review by {{ r.reviewer }}?">{{ csrf_field() }}
+            <input type="hidden" name="reviewer" value="{{ r.reviewer }}"><button class="btn btn-icon btn-xs btn-muted" aria-label="Remove the review by {{ r.reviewer }}">{{ icon('x') }}</button></form>
+        </td>
+      </tr>
+      {% endfor %}
+      {% if sub.reviews|length > 1 %}
+      <tr class="total"><td>Mean</td>{% for f in fields %}<td class="r">{{ '%.2f'|format(f.stats.mean) }}</td>{% endfor %}<td></td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+  </div>
+
+  {% if review_extras[sub.id] %}<div class="row wrap" style="margin-top:12px">{% for name, label in review_extras[sub.id].items() %}<a class="btn btn-secondary btn-xs" href="{{ url_for('papers.review_extra', slug=paper.slug, sub_id=sub.id, name=name) }}">{{ icon('message-square-text') }}{{ label }}</a>{% endfor %}</div>{% endif %}
+
+  <div class="strips">
+    {% for f in fields %}
+    <div><div class="strip-name"><span>{{ f.label }}</span><span class="num">mean {{ '%.2f'|format(f.stats.mean) }}</span></div>{{ charts.score_strip(f, form.marks if f.key == form.primary else none) }}</div>
+    {% endfor %}
+  </div>
+
+  {% if notes %}
+  <ul style="margin-top:8px;display:grid;gap:6px">{% for n in notes %}<li class="row" style="align-items:flex-start">{{ icon('corner-down-right', 't3') }}<span>{{ n }}</span></li>{% endfor %}</ul>
+  {% endif %}
+
+  {% if guess %}
+  <div class="card" style="margin-top:20px">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h3 class="sub">Chance of acceptance</h3><div style="margin-top:2px">{{ guess.verdict }}</div></div>
+      <span class="badge {{ 'tone-accent' if guess.level == 'fitted' else 'tone-warning' if guess.level == 'rule' }}">{{ {'fitted': 'Model on ARR statistics', 'rule': 'Rule of thumb', 'base': 'Base rate only'}[guess.level] }}</span>
+    </div>
+    {% if guess.rows %}
+    <div class="est">
+      {% for row in guess.rows %}
+      <span class="t2">{{ row.label }}</span>
+      <span class="est-track" tabindex="0" data-tip="{{ row.p|chance }}" data-tip-label="{{ row.label }}"><span class="est-bar" style="width:{{ (row.p * 100)|round(1) }}%"></span><span class="est-val">{{ row.p|chance }}</span></span>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if guess.cuts %}
+    <ul class="facts">
+      <li>The {{ guess.used_label }} is {{ '%.2f'|format(guess.used) }}. The model's cut-offs on that scale: about {{ '%.2f'|format(guess.cuts.main) }} for the main conference{% if guess.findings %} and {{ '%.2f'|format(guess.cuts.any) }} for Findings{% endif %}.</li>
+      {% if not guess.findings %}<li>This venue has no Findings, only the main conference.</li>{% endif %}
+      {% if guess.rows %}<li>Across {{ guess.editions[0] }} to {{ guess.editions[-1] }} ({{ guess.editions|length }} editions) the model gives {{ guess.range.main|chances }} for the main conference{% if guess.findings %} and {{ guess.range.any|chances }} for any acceptance{% endif %}.</li>{% endif %}
+      {% if guess.place %}<li>In the latest ARR cycle with published scores ({{ guess.place.cycle }}), {{ guess.place.higher|share }} of scored papers had a higher mean score than {{ guess.place.bin|g }} (the nearest half point) and {{ guess.place.same|share }} the same.</li>{% endif %}
+    </ul>
+    <p class="hint" style="margin-top:12px">{{ guess.basis }} {% if guess.rows %}Real decisions vary more than the model's spread, so read the percentages as rough.{% else %}Real decisions vary more than the model does, so this says where the score lies and is no promise.{% endif %}</p>
+    {% else %}
+    <p class="hint" style="margin-top:12px">{% if guess.kind == 'arr' %}From the {{ guess.used_label }} ({{ '%.2f'|format(guess.used) }}). {% endif %}{{ guess.basis }}{% if guess.rate and guess.kind == 'arr' %} For scale: the venue accepted {{ guess.rate.rate|pct1 }} of submissions in {{ guess.rate.year }}.{% endif %}</p>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% elif sub and paper.status == 'submitted' %}
+  <h2 class="section">Reviews</h2>
+  <div class="empty" style="padding:32px 24px"><span class="tile">{{ icon('message-square-text') }}</span><div class="empty-title">No reviews yet</div>
+    <div class="empty-text">When they are out, import them from OpenReview, or add the scores of each review by hand.</div></div>
+  {% endif %}
+
+  {# ------------------------------------------------ venues #}
+  {% if paper.status not in ('accepted', 'published') %}
+  <h2 class="section">{{ 'Where to send it' if paper.status == 'preparing' else 'Where it can go next' }}</h2>
+  {% if plan.commits %}
+  <div class="group-label" style="margin-top:0">Commit the current ARR reviews</div>
+  <div class="list">
+    {% for c in plan.commits %}
+    <div class="listrow wraps">
+      <span class="grow">{% if venue_href(c.key) %}<a class="link" style="font-weight:435" href="{{ venue_href(c.key) }}">{{ c.venue }}</a>{% else %}<span style="font-weight:435">{{ c.venue }}</span>{% endif %}
+        <span class="t2"> · commit by {{ c.event|moment }}</span>
+        {% if venue_notes[c.venue] %}<div class="small t2">{{ venue_notes[c.venue] }}</div>{% endif %}</span>
+      {{ rate_chip(c.rate) }}
+      <span class="badge tone-{{ days_tone(c.days) }}">{{ days_text(c.days) }}</span>
+      {% if not sub.commitment.venue %}<button class="btn btn-secondary btn-xs" data-open="dlg-commit" data-fill='{{ {"venue": c.venue}|tojson }}'>Commit</button>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% if plan.commits[0].estimate and plan.commits[0].estimate.kind == 'arr' %}<p class="hint">{{ plan.commits[0].estimate.verdict }}. The alternative is to revise and resubmit to a later ARR cycle.</p>{% endif %}
+  {% endif %}
+
+  {% if plan.options %}
+  {% set fitting = plan.options|selectattr("fits")|list %}
+  <div class="group-label" {% if not plan.commits %}style="margin-top:0"{% endif %}>{{ 'Upcoming deadlines' if paper.status == 'preparing' else 'If this round does not work out' }}</div>
+  <div class="list">
+    {% for o in plan.options[:8] %}
+    <div class="listrow wraps">
+      <span class="grow"><a class="link" style="font-weight:435" href="{{ url_for('venues.page', key=o.key) }}">{{ o.venue }}</a>
+        <span class="t2"> · {{ 'ARR deadline' if o.arr else 'paper due' }} {{ o.event|moment }}</span></span>
+      {% if o.tier == 1 %}<span class="chip">Top tier</span>{% endif %}
+      {% for a in o.fit %}<span class="chip">{{ area_label(a) }}</span>{% endfor %}
+      {{ rate_chip(o.rate) }}
+      <span class="badge tone-{{ days_tone(o.days) }}">{{ days_text(o.days) }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="hint">{% if plan.has_areas and not fitting %}No venue you watch matches this paper's areas right now, so these are all of them.{% elif plan.has_areas %}Venues that match this paper's areas come first, then the higher tier, then the nearer deadline.{% else %}Set the paper's areas (Edit details) to put the venues that fit first.{% endif %}
+    Acceptance rates are for all submissions to the venue. <a class="link" href="{{ url_for('papers.deadlines') }}">All deadlines</a></p>
+  {% elif not plan.commits %}
+  <div class="empty" style="padding:32px 24px"><span class="tile">{{ icon('landmark') }}</span>
+    {% if fetching %}
+    <div class="empty-title">Fetching deadlines…</div>
+    <div class="empty-text">This takes a few seconds. Suggestions appear here by themselves.</div>
+    {% elif not has_venues %}
+    <div class="empty-title">No venue data yet</div>
+    <div class="empty-text">Fetch the conference deadlines and acceptance rates to see suggestions.</div>
+    <form method="post" action="{{ url_for('venues.refresh') }}">{{ csrf_field() }}<input type="hidden" name="next" value="{{ url_for('papers.page', slug=paper.slug) }}"><button class="btn btn-secondary" data-busy="Fetching…">{{ icon('refresh-cw') }}Fetch venue data</button></form>
+    {% elif not watching %}
+    <div class="empty-title">You are not watching any venue</div>
+    <div class="empty-text">Suggestions come from the venues you watch. Choose your field to start with its conferences.</div>
+    <a class="btn btn-secondary" href="{{ url_for('settings.page', _anchor='fields') }}">Choose your field</a>
+    {% else %}
+    <div class="empty-title">No open deadline</div>
+    <div class="empty-text">{% if plan.after %}No deadline after the decision is known yet for the venues you watch.{% else %}None of the venues you watch has a known deadline in the next months.{% endif %} The list is from {{ fetched|day }}.</div>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% endif %}
+
+  {# ------------------------------------------------ history #}
+  <h2 class="section">History</h2>
+  {% if past %}
+  <div class="table-wrap" style="margin-bottom:16px">
+  <table class="table">
+    <thead><tr><th>Round</th><th>Venue</th><th>Submitted</th><th>Scores</th><th>Outcome</th><th>Version</th></tr></thead>
+    <tbody>
+      {% for s in past %}
+      {% set key = form_of(s).primary %}
+      <tr class="joined"><td>{{ s.round or loop.index }}</td><td>{% if s.url|safe_url %}<a class="link" href="{{ s.url|safe_url }}" target="_blank" rel="noopener" title="Submission page{% if s.number %} of #{{ s.number }}{% endif %}">{{ venue_label(s) }}</a>{% else %}{{ venue_label(s) }}{% endif %}{% if s.commitment.venue %} → {{ s.commitment.venue }}{% endif %}</td><td>{{ s.submitted|day(true) }}</td>
+        <td>{% for r in s.reviews if r.scores[key] is defined %}{% if r.file %}<a class="link" href="{{ url_for('papers.review', slug=paper.slug, sub_id=s.id, by=r.reviewer) }}" title="Review by {{ r.reviewer }}">{{ r.scores[key]|g }}</a>{% else %}{{ r.scores[key]|g }}{% endif %}{{ ' / ' if not loop.last }}{% else %}<span class="t3">–</span>{% endfor %}</td>
+        <td>{% if s.decision.result %}<span class="badge tone-{{ result_info(s.decision.result).tone }}">{{ result_info(s.decision.result).label }}</span>{% if s.decision.assumed %} <span class="t2 small">assumed</span>{% endif %}{% endif %}</td>
+        <td>{% set v = s.version %}{% if v %}{% if v.pdf_copy %}<a class="link" href="{{ url_for('papers.version_pdf', slug=paper.slug, sub_id=s.id) }}" target="_blank" rel="noopener">PDF</a>{% endif %}{% if v.source_copy %}{{ ' · ' if v.pdf_copy }}<a class="link" href="{{ url_for('papers.version_source', slug=paper.slug, sub_id=s.id) }}">Source</a>{% endif %}{% if v.overleaf|safe_url %}{{ ' · ' if v.pdf_copy or v.source_copy }}<a class="link" href="{{ v.overleaf|safe_url }}" target="_blank" rel="noopener">Overleaf</a>{% endif %}{% for x in v.extra or [] %} · <a class="link" href="{{ url_for('papers.version_pdf', slug=paper.slug, sub_id=s.id, extra=loop.index0) }}" target="_blank" rel="noopener" title="{{ x.label }}">{{ x.short or 'PDF ' ~ (loop.index + 1) }}</a>{% endfor %}{% else %}<span class="t3">–</span>{% endif %}</td></tr>
+      {% set v = s.version or {} %}
+      <tr><td></td><td colspan="5" class="t2 history-more">
+        {% if s.decision.assumed %}<div>Paperdesk does not know the real outcome. It assumed this one, because a newer submission followed.</div>{% elif s.decision.note %}<div>{{ s.decision.note }}</div>{% endif %}
+        {% if v.latex_dir or v.commit or v.note %}<div>{% if v.latex_dir %}<code>{{ v.latex_dir }}</code>{% endif %}{% if v.commit %} at commit {{ v.commit }}{% endif %}{% if v.note %}{{ '. ' if v.latex_dir or v.commit }}{{ v.note }}{% endif %}</div>{% endif %}
+        <div class="row wrap">{% for name, label in review_extras[s.id].items() %}<a class="link" href="{{ url_for('papers.review_extra', slug=paper.slug, sub_id=s.id, name=name) }}">{{ label }}</a>{% endfor %}
+          {% if s.decision.result %}<button class="btn {{ 'btn-secondary' if s.decision.assumed else 'btn-muted' }} btn-xs" data-open="dlg-outcome" data-fill='{{ {"sub": s.id, "result": s.decision.result, "track": s.decision.track or "", "date": s.decision.date or "", "note": "" if s.decision.assumed else s.decision.note or ""}|tojson }}'>{{ 'Record the real outcome' if s.decision.assumed else 'Correct the outcome' }}</button>{% endif %}</div>
+      </td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+  <div class="list">
+    {% for entry in paper.log|reverse|sort(attribute="date", reverse=true) %}
+    <div class="listrow" style="min-height:32px;padding-top:6px;padding-bottom:6px"><span class="when t2">{{ entry.date|day }}</span><span class="grow">{{ entry.text }}</span></div>
+    {% endfor %}
+  </div>
+</div>
+
+{# ==================================================== right column #}
+<aside>
+  <div class="group-label" style="margin-top:4px">Project</div>
+  <div class="side-rows">
+    {% for d in paper.project.dirs %}
+    <div class="side-row">{{ icon('folder') }}<div class="grow"><div>Working folder</div><div class="path">{{ d }}</div></div>
+      <button class="btn btn-ghost btn-xs" data-copy="{{ d }}">Copy</button></div>
+    {% endfor %}
+    {% if paper.project.github %}
+    <div class="side-row">{{ icon('git-branch') }}<div class="grow"><div>Code repository</div><div class="path">{{ paper.project.github|replace('https://', '') }}</div></div>
+      {% if paper.project.github|safe_url %}<a class="btn btn-ghost btn-xs" href="{{ paper.project.github|safe_url }}" target="_blank" rel="noopener">Open</a>{% endif %}</div>
+    {% endif %}
+    {% if not paper.project.dirs and not paper.project.github %}
+    <div class="side-row"><span class="grow t2">No project links yet</span><button class="btn btn-ghost btn-xs" data-open="dlg-details">Add</button></div>
+    {% endif %}
+  </div>
+
+  <div class="group-label">Paper</div>
+  <div class="side-rows">
+    {% if paper.paper.overleaf %}
+    <div class="side-row">{{ icon('link') }}<div class="grow"><div>Overleaf</div>
+        {% if overleaf_check %}<div class="path">Last edited {{ overleaf_check.edited|ago }}{% if overleaf_check.author %} by {{ overleaf_check.author }}{% endif %}<br>Checked {{ overleaf_check.checked|ago }}</div>
+        {% else %}<div class="path">{{ paper.paper.overleaf|replace('https://www.', '')|replace('https://', '') }}</div>{% endif %}</div>
+      {% if overleaf_ready %}<form method="post" action="{{ url_for('papers.overleaf_check', slug=paper.slug) }}">{{ csrf_field() }}<button class="btn btn-ghost btn-xs" data-busy="Checking…" title="Ask Overleaf when the project was last edited">Check</button></form>{% endif %}
+      {% if paper.paper.overleaf|safe_url %}<a class="btn btn-ghost btn-xs" href="{{ paper.paper.overleaf|safe_url }}" target="_blank" rel="noopener">Open</a>{% endif %}</div>
+    {% if overleaf_check and overleaf_check.changes %}
+    <details class="side-more"><summary class="btn btn-muted btn-xs">Changes since the submission</summary><pre class="diff">{{ overleaf_check.changes }}</pre></details>
+    {% endif %}
+    {% endif %}
+    {% if paper.paper.latex_dir %}
+    <div class="side-row">{{ icon('file-type-2') }}<div class="grow"><div>LaTeX source</div><div class="path">{{ paper.paper.latex_dir }}{% if paper.paper.main_tex %}/{{ paper.paper.main_tex }}{% endif %}</div></div>
+      <button class="btn btn-ghost btn-xs" data-copy="{{ paper.paper.latex_dir }}">Copy</button></div>
+    {% endif %}
+    {% if paper.paper.pdf %}
+    <div class="side-row">{{ icon('file-text') }}<div class="grow"><div>PDF</div><div class="path">{{ paper.paper.pdf|basename }}{% if pdf_problem %} · {{ pdf_problem }}{% endif %}</div></div>
+      {% if not pdf_problem %}<a class="btn btn-ghost btn-xs" href="{{ url_for('papers.pdf', slug=paper.slug) }}" target="_blank" rel="noopener">Open</a>{% endif %}</div>
+    {% endif %}
+    {% if not paper.paper.overleaf and not paper.paper.latex_dir and not paper.paper.pdf %}
+    <div class="side-row"><span class="grow t2">No paper links yet</span><button class="btn btn-ghost btn-xs" data-open="dlg-details">Add</button></div>
+    {% endif %}
+  </div>
+
+  {% if sub %}
+  {% set v = sub.version or {} %}
+  <div class="row" style="justify-content:space-between;margin:24px 0 8px">
+    <div class="group-label" style="margin:0">Submission</div>
+    <button class="btn btn-ghost btn-xs" data-open="dlg-submission">{{ icon('pencil') }}Edit</button>
+  </div>
+  <div class="side-rows">
+    {% if sub.url|safe_url %}
+    <div class="side-row">{{ icon('external-link') }}<div class="grow"><div>Submission page</div><div class="path">{{ sub.url|replace('https://', '') }}</div></div>
+      <a class="btn btn-ghost btn-xs" href="{{ sub.url|safe_url }}" target="_blank" rel="noopener">Open</a></div>
+    {% endif %}
+    <div class="side-row">{{ icon('file-text') }}<div class="grow"><div>Submitted PDF</div><div class="path">{% if v.pdf_copy %}Kept {{ v.kept|day }}{% else %}No copy kept{% endif %}</div></div>
+      {% if v.pdf_copy %}<a class="btn btn-ghost btn-xs" href="{{ url_for('papers.version_pdf', slug=paper.slug, sub_id=sub.id) }}" target="_blank" rel="noopener">Open</a>{% endif %}
+      <button class="btn btn-ghost btn-xs" data-open="dlg-version">{{ 'Replace' if v.pdf_copy else 'Add' }}</button></div>
+    {% if v.source_copy %}
+    <div class="side-row">{{ icon('file-archive') }}<div class="grow"><div>Submitted source</div><div class="path">LaTeX files as a zip</div></div>
+      <a class="btn btn-ghost btn-xs" href="{{ url_for('papers.version_source', slug=paper.slug, sub_id=sub.id) }}">Download</a></div>
+    {% elif overleaf_ready %}
+    <div class="side-row">{{ icon('file-archive') }}<div class="grow"><div>Submitted source</div><div class="path">No copy kept</div></div>
+      <form method="post" action="{{ url_for('papers.overleaf_freeze', slug=paper.slug) }}">{{ csrf_field() }}<input type="hidden" name="sub" value="{{ sub.id }}"><button class="btn btn-ghost btn-xs" data-busy="Copying…" title="Keeps the Overleaf project as it is now">Copy from Overleaf</button></form></div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="row" style="justify-content:space-between;margin:24px 0 8px">
+    <div class="group-label" style="margin:0">Deadlines</div>
+    <button class="btn btn-ghost btn-xs" data-open="dlg-deadline">{{ icon('plus') }}Add</button>
+  </div>
+  <div class="side-rows">
+    {% for e in coming %}
+    <div class="side-row"><div class="grow"><div>{{ e.label }}{% if not e.paper %} <span class="t2">· {{ e.venue }}</span>{% endif %}</div><div class="path">{{ e|moment }} · {{ days_text(e.days) }}</div></div>
+      {% if e.days <= 21 %}<span class="badge tone-{{ days_tone(e.days) }}">{{ 'overdue' if e.past else e.days ~ 'd' }}</span>{% endif %}</div>
+    {% endfor %}
+    {% for d in paper.deadlines if d.done %}
+    <div class="side-row"><div class="grow t3"><div style="text-decoration:line-through">{{ d.label }}</div><div class="path">{{ d.date|day(true) }}</div></div></div>
+    {% endfor %}
+    {% if not coming and not paper.deadlines %}<div class="side-row"><span class="t2">Nothing coming up</span></div>{% endif %}
+  </div>
+  {% if paper.deadlines %}
+  <details style="margin-top:8px"><summary class="btn btn-muted btn-xs">Manage your deadlines</summary>
+    <div class="list" style="margin-top:4px">
+    {% for d in paper.deadlines %}
+    <div class="row" style="padding:4px 0"><span class="grow small">{{ d.label }} · {{ d.date|day(true) }}{% if d.tz != 'local' %} (AoE){% endif %}</span>
+      <form method="post" action="{{ url_for('papers.deadline', slug=paper.slug) }}">{{ csrf_field() }}<input type="hidden" name="index" value="{{ loop.index0 }}"><input type="hidden" name="label" value="{{ d.label }}">
+        <button class="btn btn-ghost btn-xs" name="op" value="toggle">{{ 'Reopen' if d.done else 'Done' }}</button>
+        <button class="btn btn-danger-ghost btn-xs" name="op" value="remove">Remove</button></form></div>
+    {% endfor %}
+    </div>
+  </details>
+  {% endif %}
+
+  {% if paper.notes %}
+  <div class="group-label">Notes</div>
+  <p class="t2" style="white-space:pre-wrap">{{ paper.notes }}</p>
+  {% endif %}
+</aside>
+</div>
+</div>
+{% endblock %}
+
+{% block dialogs %}
+<dialog class="dialog wide" id="dlg-details" aria-label="Edit details">
+  <form method="post" action="{{ url_for('papers.details', slug=paper.slug) }}">{{ csrf_field() }}
+    <input type="hidden" name="was" value="{{ was }}">
+    {{ dialog_head('Edit details') }}
+    <div class="dialog-body form">
+      <div class="two">
+        <div><label class="lbl" for="d-name">Short name</label><input class="field" id="d-name" name="name" value="{{ paper.name }}" required></div>
+        <div><span class="lbl" id="d-areas">Areas</span><div class="checks" role="group" aria-labelledby="d-areas">{% for key, label in AREAS.items() %}<label class="check"><input type="checkbox" name="areas" value="{{ key }}" {{ 'checked' if key in paper.areas }}><span>{{ label }}</span></label>{% endfor %}</div></div>
+      </div>
+      <div><label class="lbl" for="d-title">Title</label><input class="field" id="d-title" name="title" value="{{ paper.title }}"></div>
+      <div><label class="lbl" for="d-dirs">Working folders (one per line)</label><textarea class="field mono" id="d-dirs" name="dirs" rows="2">{{ paper.project.dirs|join('\n') }}</textarea></div>
+      <div><label class="lbl" for="d-github">Code repository (URL)</label><input class="field" id="d-github" name="github" value="{{ paper.project.github }}" placeholder="https://github.com/…"></div>
+      <div><label class="lbl" for="d-overleaf">Overleaf (URL)</label><input class="field" id="d-overleaf" name="overleaf" value="{{ paper.paper.overleaf }}" placeholder="https://www.overleaf.com/project/…"></div>
+      <div class="two">
+        <div><label class="lbl" for="d-latex">LaTeX source folder</label><input class="field mono" id="d-latex" name="latex_dir" value="{{ paper.paper.latex_dir }}"></div>
+        <div><label class="lbl" for="d-main">Main .tex file</label><input class="field mono" id="d-main" name="main_tex" value="{{ paper.paper.main_tex }}"></div>
+      </div>
+      <div><label class="lbl" for="d-pdf">PDF (path on this computer)</label><input class="field mono" id="d-pdf" name="pdf" value="{{ paper.paper.pdf }}"></div>
+      <div><label class="lbl" for="d-notes">Notes</label><textarea class="field" id="d-notes" name="notes" rows="3">{{ paper.notes }}</textarea></div>
+    </div>
+    {{ dialog_foot('Save') }}
+  </form>
+</dialog>
+
+<dialog class="dialog" id="dlg-submit" aria-label="Record a submission">
+  <form method="post" action="{{ url_for('papers.submit', slug=paper.slug) }}">{{ csrf_field() }}
+    {{ dialog_head('Record a submission', 'The paper moves to “Under review”.') }}
+    <div class="dialog-body form">
+      <div class="two">
+        <div><label class="lbl" for="s-venue">Venue</label>
+          <select class="field" id="s-venue" name="venue" data-venue-select>
+            {% for c in choices.choices %}<option value="{{ c.key }}" data-form="{{ c.form }}" data-edition="{{ c.edition }}">{{ c.label }}</option>{% endfor %}
+            <option value="__other" data-form="generic" data-edition="">Other…</option>
+          </select></div>
+        <div><label class="lbl" for="s-edition">Cycle or year</label><input class="field" id="s-edition" name="edition" list="s-cycles" autocomplete="off">
+          <datalist id="s-cycles">{% for c in choices.cycles|reverse %}<option value="{{ c }}">{% endfor %}</datalist></div>
+      </div>
+      <div class="hidden" data-venue-other><label class="lbl" for="s-other">Venue name</label><input class="field" id="s-other" name="venue_other" placeholder="Neurocomputing, TACL, a workshop…"></div>
+      <div class="two">
+        <div><label class="lbl" for="s-target">Intended venue (ARR only)</label><input class="field" id="s-target" name="target" list="s-targets" placeholder="ACL 2027" autocomplete="off">
+          <datalist id="s-targets">{% for t in choices.targets|reverse %}<option value="{{ t }}">{% endfor %}</datalist></div>
+        <div><label class="lbl" for="s-form">Review form</label>
+          <select class="field" id="s-form" name="form">{% for key, f in FORMS.items() %}<option value="{{ key }}">{{ f.label }}</option>{% endfor %}</select></div>
+      </div>
+      <div class="two">
+        <div><label class="lbl" for="s-number">Submission number</label><input class="field" id="s-number" name="number" autocomplete="off"></div>
+        <div><label class="lbl" for="s-date">Submitted on</label><input class="field" id="s-date" name="date" type="date" value="{{ today }}"></div>
+      </div>
+      <div><label class="lbl" for="s-url">Submission page (URL)</label><input class="field" id="s-url" name="url" placeholder="https://openreview.net/forum?id=…"></div>
+      {% if overleaf_ready %}<label class="tick"><input type="checkbox" name="keep_source" value="1" checked><span>Keep a copy of the Overleaf source, as it is now</span></label>{% endif %}
+    </div>
+    {{ dialog_foot('Record submission', busy='Recording…') }}
+  </form>
+</dialog>
+
+{% if sub %}
+<dialog class="dialog" id="dlg-submission" aria-label="Edit the submission">
+  <form method="post" action="{{ url_for('papers.submission_edit', slug=paper.slug) }}">{{ csrf_field() }}
+    {{ dialog_head('Edit the submission', 'Its reviews and the steps after it stay as they are.') }}
+    <div class="dialog-body form">
+      <div class="two">
+        <div><label class="lbl" for="e-venue">Venue</label><input class="field" id="e-venue" name="venue" value="{{ sub.venue }}" required autocomplete="off"></div>
+        <div><label class="lbl" for="e-edition">Cycle or year</label><input class="field" id="e-edition" name="edition" value="{{ sub.edition }}" list="s-cycles" autocomplete="off"></div>
+      </div>
+      <div class="two">
+        <div><label class="lbl" for="e-target">Intended venue (ARR only)</label><input class="field" id="e-target" name="target" value="{{ sub.target }}" list="s-targets" autocomplete="off"></div>
+        {% if not sub.reviews and not sub.meta %}<div><label class="lbl" for="e-form">Review form</label>
+          <select class="field" id="e-form" name="form">{% for key, f in FORMS.items() %}<option value="{{ key }}" {{ 'selected' if key == sub.form }}>{{ f.label }}</option>{% endfor %}</select></div>{% endif %}
+      </div>
+      <div class="two">
+        <div><label class="lbl" for="e-number">Submission number</label><input class="field" id="e-number" name="number" value="{{ sub.number }}" autocomplete="off"></div>
+        <div><label class="lbl" for="e-date">Submitted on</label><input class="field" id="e-date" name="date" type="date" value="{{ sub.submitted }}"></div>
+      </div>
+      <div><label class="lbl" for="e-url">Submission page (URL)</label><input class="field" id="e-url" name="url" value="{{ sub.url }}" placeholder="https://openreview.net/forum?id=…"></div>
+    </div>
+    {{ dialog_foot('Save') }}
+  </form>
+</dialog>
+
+<dialog class="dialog" id="dlg-review" aria-label="Add a review">
+  <form method="post" action="{{ url_for('papers.review_save', slug=paper.slug) }}">{{ csrf_field() }}
+    {{ dialog_head('Add a review', 'Fill in what the venue gives; a review can also be only a text. Using the same reviewer name again changes the scores you fill in.') }}
+    <div class="dialog-body form">
+      <div class="two">
+        <div><label class="lbl" for="r-name">Reviewer</label><input class="field" id="r-name" name="reviewer" placeholder="aB3d, R1…" autocomplete="off"></div>
+        <div><label class="lbl" for="r-date">Received on</label><input class="field" id="r-date" name="date" type="date" value="{{ today }}"></div>
+      </div>
+      {% set main = form.fields|rejectattr('extra', 'defined')|list %}{% set more = form.fields|selectattr('extra', 'defined')|list %}
+      <div class="{{ 'four' if main|length > 2 else 'two' }}">{% for f in main %}{{ score_input(f) }}{% endfor %}</div>
+      {% if more %}<details><summary class="btn btn-muted btn-xs">More scores</summary><div class="four" style="margin-top:12px">{% for f in more %}{{ score_input(f) }}{% endfor %}</div></details>{% endif %}
+      <div><label class="lbl" for="r-text">Text of the review (optional)</label><textarea class="field" id="r-text" name="text" rows="4"></textarea></div>
+    </div>
+    {{ dialog_foot('Save review') }}
+  </form>
+</dialog>
+
+<dialog class="dialog narrow" id="dlg-version" aria-label="Keep the submitted PDF">
+  <form method="post" action="{{ url_for('papers.version_upload', slug=paper.slug, sub_id=sub.id) }}" enctype="multipart/form-data">{{ csrf_field() }}
+    {{ dialog_head('Keep the submitted PDF', 'A copy goes into your data folder, so you can always see what the reviewers read.') }}
+    <div class="dialog-body form"><div><label class="lbl" for="v-pdf">PDF file (up to 32 MB)</label><input class="field file" id="v-pdf" name="pdf" type="file" accept="application/pdf,.pdf" required></div></div>
+    {{ dialog_foot('Keep this PDF') }}
+  </form>
+</dialog>
+
+<dialog class="dialog" id="dlg-import" aria-label="Import reviews from a folder">
+  <form method="post" action="{{ url_for('papers.reviews_import', slug=paper.slug) }}">{{ csrf_field() }}
+    {{ dialog_head('Import reviews from a folder', 'Reads every .md file that has score lines such as “Overall Assessment: 3.5”.') }}
+    <div class="dialog-body form">
+      <div><label class="lbl" for="i-folder">Folder on this computer</label>
+        <input class="field mono" id="i-folder" name="folder" value="{{ (paper.project.dirs[0] ~ '/reviews') if paper.project.dirs else '' }}" required></div>
+      <div><label class="lbl" for="i-date">Received on</label><input class="field" id="i-date" name="date" type="date" value="{{ today }}"></div>
+    </div>
+    {{ dialog_foot('Import') }}
+  </form>
+</dialog>
+
+{% set rebuttal = sub.rebuttal if paper.status == 'rebuttal' else none %}
+{% set heading = 'Change the rebuttal' if rebuttal else 'Start the rebuttal' %}
+{% set window = cycle.response_end if ahead(cycle, 'response_end') else '' %}
+<dialog class="dialog narrow" id="dlg-rebuttal-start" aria-label="{{ heading }}">
+  <form method="post" action="{{ url_for('papers.rebuttal', slug=paper.slug) }}">{{ csrf_field() }}
+    <input type="hidden" name="step" value="start">
+    {{ dialog_head(heading) }}
+    <div class="dialog-body form">
+      <div><label class="lbl" for="rb-due">Due on</label><input class="field" id="rb-due" name="due" type="date" value="{{ rebuttal.due or '' if rebuttal else window }}"></div>
+      <div>{{ aoe_check(rebuttal.tz != 'local' if rebuttal else window) }}</div>
+      <div><label class="lbl" for="rb-dir">Drafts folder (optional)</label><input class="field mono" id="rb-dir" name="folder" value="{{ rebuttal.dir or '' if rebuttal else (paper.project.dirs[0] ~ '/rebuttal') if paper.project.dirs else '' }}"></div>
+    </div>
+    {{ dialog_foot('Save' if rebuttal else 'Start rebuttal') }}
+  </form>
+</dialog>
+
+<dialog class="dialog narrow" id="dlg-rebuttal-sent" aria-label="Mark the rebuttal as sent">
+  <form method="post" action="{{ url_for('papers.rebuttal', slug=paper.slug) }}">{{ csrf_field() }}
+    <input type="hidden" name="step" value="sent">
+    {{ dialog_head('Mark the rebuttal as sent') }}
+    <div class="dialog-body form"><div><label class="lbl" for="rs-date">Sent on</label><input class="field" id="rs-date" name="date" type="date" value="{{ today }}"></div></div>
+    {{ dialog_foot('Mark as sent') }}
+  </form>
+</dialog>
+
+<dialog class="dialog narrow" id="dlg-meta" aria-label="Record the meta-review">
+  <form method="post" action="{{ url_for('papers.meta', slug=paper.slug) }}">{{ csrf_field() }}
+    {{ dialog_head('Record the meta-review', 'When set, the meta-review score replaces the mean reviewer score in the estimate.') }}
+    <div class="dialog-body form">
+      <div class="two">
+        <div>{% set mf = form.fields|selectattr('key', 'equalto', form.primary)|first %}<label class="lbl" for="m-score">Score ({{ mf.min }}–{{ mf.max }})</label><input class="field num" id="m-score" name="score" type="number" min="{{ mf.min }}" max="{{ mf.max }}" step="{{ mf.step }}" value="{{ sub.meta.score if sub.meta.score is defined else '' }}"></div>
+        <div><label class="lbl" for="m-date">Received on</label><input class="field" id="m-date" name="date" type="date" value="{{ sub.meta.date or today }}"></div>
+      </div>
+      <div><label class="lbl" for="m-note">Note</label><textarea class="field" id="m-note" name="note" rows="3">{{ sub.meta.note or '' }}</textarea></div>
+    </div>
+    {{ dialog_foot('Save') }}
+  </form>
+</dialog>
+
+<dialog class="dialog narrow" id="dlg-commit" aria-label="Commit to a venue">
+  <form method="post" action="{{ url_for('papers.commit', slug=paper.slug) }}">{{ csrf_field() }}
+    {{ dialog_head('Commit to a venue') }}
+    <div class="dialog-body form">
+      <div><label class="lbl" for="c-venue">Venue</label><input class="field" id="c-venue" name="venue" list="s-targets" value="{{ sub.commitment.venue or sub.target or '' }}" required autocomplete="off"></div>
+      <div><label class="lbl" for="c-date">Committed on</label><input class="field" id="c-date" name="date" type="date" value="{{ sub.commitment.date or today }}"></div>
+    </div>
+    {{ dialog_foot('Record commitment') }}
+  </form>
+</dialog>
+
+<dialog class="dialog" id="dlg-decision" aria-label="Record the outcome">
+  <form method="post" action="{{ url_for('papers.decision', slug=paper.slug) }}">{{ csrf_field() }}
+    {{ dialog_head('Record the outcome', 'Anything but an acceptance sends the paper back to “Preparing” for a new round. The reviews stay in its history.') }}
+    <div class="dialog-body form">
+      <div><span class="lbl" id="o-result">Outcome</span>
+        <div class="checks" role="radiogroup" aria-labelledby="o-result">{% for key, r in RESULTS.items() %}<label class="check"><input type="radio" name="result" value="{{ key }}" required><span>{{ r.label }}</span></label>{% endfor %}</div></div>
+      <div class="two">
+        <div><label class="lbl" for="o-track">Track (if accepted)</label><input class="field" id="o-track" name="track" placeholder="Main, Findings, oral…" autocomplete="off"></div>
+        <div><label class="lbl" for="o-date">Decided on</label><input class="field" id="o-date" name="date" type="date" value="{{ today }}"></div>
+      </div>
+      <div><label class="lbl" for="o-note">Note</label><textarea class="field" id="o-note" name="note" rows="2"></textarea></div>
+    </div>
+    {{ dialog_foot('Record outcome') }}
+  </form>
+</dialog>
+{% endif %}
+
+{% if past %}
+<dialog class="dialog" id="dlg-outcome" aria-label="Correct the outcome">
+  <form method="post" action="{{ url_for('papers.outcome', slug=paper.slug) }}">{{ csrf_field() }}
+    <input type="hidden" name="sub" value="">
+    {{ dialog_head('Correct the outcome', 'Only this entry of the history changes. The paper stays where it is now.') }}
+    <div class="dialog-body form">
+      <div><label class="lbl" for="oc-result">Outcome</label><select class="field" id="oc-result" name="result">{% for key, r in RESULTS.items() %}<option value="{{ key }}">{{ r.label }}</option>{% endfor %}</select></div>
+      <div class="two">
+        <div><label class="lbl" for="oc-track">Track (if accepted)</label><input class="field" id="oc-track" name="track" placeholder="Main, Findings, oral…" autocomplete="off"></div>
+        <div><label class="lbl" for="oc-date">Decided on</label><input class="field" id="oc-date" name="date" type="date"></div>
+      </div>
+      <div><label class="lbl" for="oc-note">Note</label><textarea class="field" id="oc-note" name="note" rows="2"></textarea></div>
+    </div>
+    {{ dialog_foot('Save outcome') }}
+  </form>
+</dialog>
+{% endif %}
+
+<dialog class="dialog narrow" id="dlg-note" aria-label="Add a note to the history">
+  <form method="post" action="{{ url_for('papers.log', slug=paper.slug) }}">{{ csrf_field() }}
+    {{ dialog_head('Add a note to the history') }}
+    <div class="dialog-body form">
+      <div><label class="lbl" for="n-text">Note</label><textarea class="field" id="n-text" name="text" rows="3" required></textarea></div>
+      <div><label class="lbl" for="n-date">Date</label><input class="field" id="n-date" name="date" type="date" value="{{ today }}"></div>
+    </div>
+    {{ dialog_foot('Add note') }}
+  </form>
+</dialog>
+
+<dialog class="dialog narrow" id="dlg-deadline" aria-label="Add a deadline">
+  <form method="post" action="{{ url_for('papers.deadline', slug=paper.slug) }}">{{ csrf_field() }}
+    {{ dialog_head('Add a deadline', 'For dates the venue data does not have: a notification date, a camera-ready, a journal revision.') }}
+    <div class="dialog-body form">
+      <div><label class="lbl" for="dl-label">What</label><input class="field" id="dl-label" name="label" placeholder="Camera-ready due" required autocomplete="off"></div>
+      <div><label class="lbl" for="dl-date">When</label><input class="field" id="dl-date" name="date" type="date" required></div>
+      <div>{{ aoe_check() }}</div>
+    </div>
+    {{ dialog_foot('Add deadline') }}
+  </form>
+</dialog>
+{% endblock %}

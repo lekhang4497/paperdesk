@@ -1,0 +1,42 @@
+{% extends "setup/base.html" %}
+{% from "_forms.html" import choice, exposed_note, github_fields, problem, wizard_foot %}
+{% block title %}A copy of your papers · Paperdesk{% endblock %}
+{% set mode = typed.get('mode') or (state.mode if state.mode != 'off' else 'github' if later and git else 'off') %}
+{% block content %}
+<h1 class="doc-title">Where should a copy go?</h1>
+<p class="lead">With a copy, a broken laptop costs you nothing, and your other computers show the same papers. Reviews are confidential, so a copy should only go to a private place.</p>
+{{ problem(error) }}
+{{ exposed_note(exposed) }}
+{% if not git %}
+<div class="banner"><div class="banner-title">A copy needs git, and it is not installed</div><div class="banner-body">Get it from <a class="link" href="https://git-scm.com/downloads" target="_blank" rel="noopener">git-scm.com</a> and start Paperdesk again. Everything else works without it.</div></div>
+{% elif cloud %}
+<div class="banner tone-warning"><div class="banner-title">Your folder seems to be inside {{ cloud }}</div><div class="banner-body">That service copies it already. Using GitHub in the same folder can damage the history, so keep “This computer only”, or move the folder first.</div></div>
+{% endif %}
+{% if state.mode != 'off' and not later %}
+<div class="banner tone-success"><div class="banner-title">Connected to {{ state.name }}</div><div class="banner-body">{{ state.message }}. You can change this in the settings.</div></div>
+<div class="wizard-foot"><a class="btn btn-primary btn-lg" href="{{ url_for('settings.setup_accounts') }}">Continue</a><a class="btn btn-ghost btn-lg last" href="{{ url_for('settings.setup_field') }}">Back</a></div>
+{% else %}
+<form method="post" action="{{ url_for('settings.setup_sync') }}" class="form">{{ csrf_field() }}
+  {% if later %}<input type="hidden" name="from" value="settings">{% endif %}
+  <fieldset class="group choices"><legend class="hidden-text">Where to keep a copy</legend>
+    {{ choice('mode', 'off', 'This computer only', 'Nothing is sent anywhere. The settings have an export for your own backups.', mode == 'off') }}
+    {% call choice('mode', 'github', 'A private GitHub repository', 'Every change is sent there within a minute, and you can go back to any earlier state.', mode == 'github', not git) %}
+    {{ github_fields(gh, github_token, typed, repo, pages, true, connected=state.name if state.mode == 'github', used_login=used_login if state.mode == 'github') }}
+    {% endcall %}
+    {% call choice('mode', 'git', 'Another git server', 'GitLab, Codeberg, the server of your university, or a folder on a network disk.', mode == 'git', not git) %}
+    <div><label class="lbl" for="url">Address of a private repository: a new empty one, or the one of your other computer</label>
+      <input class="field mono" id="url" name="url" value="{{ typed.get('url', state.remote if state.mode == 'git' else '') }}" placeholder="git@codeberg.org:ada/paperdesk-data.git" autocomplete="off" spellcheck="false" autocapitalize="none">
+      <p class="hint">Git must be able to sign in there by itself, for example with an SSH key. For a folder, or a server that only offers SSH, Paperdesk cannot tell who may read it: check that yourself.</p></div>
+    {% endcall %}
+  </fieldset>
+  {% if outside and git %}
+  <label class="tick"><input type="checkbox" name="adopt" value="1" checked><span>Also copy {{ outside }} review text{{ 's' if outside != 1 }} into the data folder. {{ 'They are' if outside != 1 else 'It is' }} elsewhere on this computer now, and would not reach your other computers.</span></label>
+  {% endif %}
+  {% if later %}
+  <div class="wizard-foot"><button class="btn btn-primary btn-lg" data-busy="Connecting…">Save</button><a class="btn btn-ghost btn-lg" href="{{ url_for('settings.page', _anchor='sync') }}">Cancel</a></div>
+  {% else %}
+  {{ wizard_foot('Continue', back='settings.setup_field', skip='settings.setup_accounts', busy='Connecting…') }}
+  {% endif %}
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,5 @@
+# The same line ends on every system: the fixtures and the licence texts are compared byte by byte.
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.woff2 binary

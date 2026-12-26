@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% from "_forms.html" import exposed_note, field_picker, overleaf_form, zone_select %}
+{% set nav = 'settings' %}
+{% block title %}Settings · Paperdesk{% endblock %}
+{% block content %}
+<div class="page narrow">
+  <div class="page-head"><h1 class="title">Settings</h1></div>
+
+  <section class="setting" id="folder">
+    <h2 class="section">Data folder</h2>
+    <p class="t2">Everything you enter is in this folder, as text files that you can read without Paperdesk.</p>
+    <div class="side-row flat">{{ icon('folder') }}<code class="grow path">{{ data_dir }}</code><button class="btn btn-ghost btn-xs" data-copy="{{ data_dir }}">Copy</button></div>
+    {% if outside %}
+    <div class="banner" style="margin-top:12px"><div class="banner-title">{{ outside }} review text{{ 's are' if outside != 1 else ' is' }} outside this folder</div>
+      <div class="banner-body">Paperdesk only shows and syncs what is inside. Copy the text{{ 's' if outside != 1 }} into it; the originals stay where they are.</div>
+      <form method="post" action="{{ url_for('settings.adopt') }}" class="banner-actions">{{ csrf_field() }}<button class="btn btn-secondary">{{ icon('copy') }}Copy into the folder</button></form></div>
+    {% endif %}
+    <div class="banner-actions">
+      <a class="btn btn-secondary" href="{{ url_for('settings.export') }}">{{ icon('download') }}Export as a zip file</a>
+      {% if not demo %}<a class="btn btn-ghost" href="{{ url_for('settings.setup') }}">Use another folder</a>{% endif %}
+    </div>
+    <p class="hint">The export holds your papers, reviews, kept PDFs and settings, without tokens. To use it on another computer, unpack it there and choose that folder at the first start.</p>
+  </section>
+
+  <section class="setting" id="fields">
+    <h2 class="section">Fields and venues</h2>
+    <form method="post" action="{{ url_for('settings.save') }}" class="form">{{ csrf_field() }}<input type="hidden" name="section" value="fields">
+      {{ field_picker(presets, chosen) }}
+      <div class="row"><button class="btn btn-secondary">Save</button></div>
+    </form>
+    {% if settings.watch %}
+    <div class="group-label">You watch {{ settings.watch|length }} venue{{ 's' if settings.watch|length != 1 }}</div>
+    <div class="chips">{% for key in settings.watch|sort(case_sensitive=false) %}{% if venue_href(key) %}<a class="chip" href="{{ venue_href(key) }}">{{ key }}</a>{% else %}<span class="chip">{{ key }}</span>{% endif %}{% endfor %}</div>
+    <p class="hint">Open a venue to stop watching it, or <a class="link" href="{{ url_for('venues.index') }}">search all conferences</a> to add one. Your own changes stay when you change the field.</p>
+    {% else %}
+    <p class="hint">You watch no venue yet. Choose a field, or <a class="link" href="{{ url_for('venues.index') }}">search all conferences</a>.</p>
+    {% endif %}
+  </section>
+
+  <section class="setting" id="timezone">
+    <h2 class="section">Time zone</h2>
+    <form method="post" action="{{ url_for('settings.save') }}" class="row last-line">{{ csrf_field() }}<input type="hidden" name="section" value="timezone">
+      <div class="grow">{{ zone_select(zones, zone, system_zone, follows, label='Deadlines are shown in this zone') }}</div>
+      <button class="btn btn-secondary">Save</button>
+    </form>
+  </section>
+
+  <section class="setting" id="estimates">
+    <h2 class="section">Chance of acceptance</h2>
+    <form method="post" action="{{ url_for('settings.save') }}" class="form">{{ csrf_field() }}<input type="hidden" name="section" value="estimates">
+      <label class="tick"><input type="checkbox" name="show_estimates" value="1" {{ 'checked' if settings.show_estimates }}><span>Show an estimate next to the review scores. It comes from public statistics of earlier years, not from the reviews themselves, and it is often wrong for a single paper.</span></label>
+      <div class="row"><button class="btn btn-secondary">Save</button></div>
+    </form>
+  </section>
+
+  {% if demo %}
+  <section class="setting"><h2 class="section">Sync and accounts</h2><p class="t2">These are not part of the demo.</p></section>
+  {% else %}
+  <section class="setting" id="sync">
+    <h2 class="section">Sync</h2>
+    {% if sync_state.mode == 'off' %}
+    <p class="t2">Your papers are on this computer only. With a private GitHub repository, or another git server, they are also safe when this computer breaks, and your other computers show them too.</p>
+    <div class="banner-actions"><a class="btn btn-secondary" href="{{ url_for('settings.setup_sync', **{'from': 'settings'}) }}">{{ icon('cloud-upload') }}Set up sync</a></div>
+    {% else %}
+    <div class="side-row flat">{{ icon(sync_state.icon) }}<div class="grow"><div>{{ sync_state.line }}</div><div class="path">{{ sync_state.name }}{% if sync_state.private %} · private{% elif sync_state.private is none %} · Paperdesk cannot tell who can read it, so check that yourself{% endif %}</div></div>
+      {% if sync_state.link|safe_url %}<a class="btn btn-ghost btn-xs" href="{{ sync_state.link|safe_url }}" target="_blank" rel="noopener">Open</a>{% endif %}</div>
+    {% if sync_state.message != sync_state.line and sync_state.status != 'public' %}
+    <div class="banner {{ 'tone-' ~ sync_state.tone if sync_state.tone }}" style="margin-top:12px"><div class="banner-body">{{ sync_state.message }}</div></div>
+    {% endif %}
+    {% if sync_state.skipped|length > 1 %}
+    <div class="banner" style="margin-top:12px"><div class="banner-title">{{ sync_state.skipped|length }} files are not synced, because they are over 50 MB</div>
+      <ul class="facts">{% for file in sync_state.skipped %}<li><code>{{ file }}</code></li>{% endfor %}</ul></div>
+    {% endif %}
+    <div class="banner-actions">
+      {% if sync_state.status == 'conflict' %}<a class="btn btn-primary" href="{{ url_for('settings.conflicts') }}">Choose what to keep</a>{% endif %}
+      <form method="post" action="{{ url_for('settings.sync_now') }}">{{ csrf_field() }}<button class="btn btn-secondary" data-busy="Syncing…">{{ icon('refresh-cw') }}Sync now</button></form>
+      <a class="btn btn-ghost" href="{{ url_for('settings.setup_sync', **{'from': 'settings'}) }}">Change</a>
+      <form method="post" action="{{ url_for('settings.sync_off') }}" data-confirm="Stop syncing? Your papers stay on this computer, and the repository keeps what it has.">{{ csrf_field() }}<button class="btn btn-danger-ghost">Disconnect</button></form>
+    </div>
+    {% endif %}
+    {% if github_token and sync_state.mode == 'off' %}
+    <div class="side-row flat">{{ icon('key-round') }}<div class="grow"><div>GitHub token</div><div class="path">Saved in {{ token_place(github_token) }}, but not in use</div></div>
+      {% if github_token != 'environment' %}
+      <form method="post" action="{{ url_for('settings.token', name='github') }}">{{ csrf_field() }}<input type="hidden" name="op" value="remove"><button class="btn btn-danger-ghost btn-xs">Remove</button></form>
+      {% endif %}</div>
+    {% endif %}
+  </section>
+
+  {{ exposed_note(exposed) }}
+  <section class="setting" id="openreview">
+    <h2 class="section">OpenReview</h2>
+    {% if openreview.connected %}
+    <div class="side-row flat">{{ icon('user') }}<div class="grow"><div>{{ openreview.name or 'Connected' }}</div>
+        <div class="path">{% if openreview.expires %}Signed in until {{ openreview.expires|day(true) }}. {% endif %}{% if openreview.where %}The sign-in is saved in {{ token_place(openreview.where) }}.{% endif %}</div></div>
+      <form method="post" action="{{ url_for('imports.disconnect') }}" data-confirm="Disconnect OpenReview?">{{ csrf_field() }}<input type="hidden" name="from" value="settings"><button class="btn btn-danger-ghost btn-xs">Disconnect</button></form></div>
+    <div class="banner-actions"><a class="btn btn-secondary" href="{{ url_for('imports.openreview_papers') }}">Your papers on OpenReview</a></div>
+    {% else %}
+    <p class="t2">{% if openreview.expired %}Your sign-in has expired. {% endif %}Connect your account to bring in reviews and decisions with one click. Importing from a saved page works without it.</p>
+    <div class="banner-actions"><a class="btn btn-secondary" href="{{ url_for('imports.connect') }}">{{ 'Sign in again' if openreview.expired else 'Connect OpenReview' }}</a>
+      <a class="btn btn-ghost" href="{{ url_for('imports.start') }}">Import without an account</a></div>
+    {% endif %}
+  </section>
+
+  <section class="setting" id="overleaf">
+    <h2 class="section">Overleaf</h2>
+    <p class="t2" style="margin-bottom:12px">Shows when a project was last edited and keeps the source that you submitted. Paperdesk only reads; it never changes a project.</p>
+    {{ overleaf_form(overleaf, token_place, url_for('settings.token', name='overleaf'), url_for('settings.page', _anchor='overleaf')) }}
+  </section>
+  {% endif %}
+
+  <section class="setting" id="about">
+    <h2 class="section">About</h2>
+    <p class="t2">Paperdesk {{ version }}. Free software under the MIT licence. It has no server and sends no statistics: it only talks to the services you connect, and downloads the public list of conference deadlines.</p>
+    {% if links %}<div class="banner-actions">{% for name, url in links.items() if url|safe_url %}<a class="btn btn-ghost" href="{{ url|safe_url }}" target="_blank" rel="noopener">{{ icon('external-link') }}{{ name }}</a>{% endfor %}</div>{% endif %}
+    <p class="hint">Conference data: <a class="link" href="https://github.com/ccfddl/ccf-deadlines" target="_blank" rel="noopener">ccfddl</a> and <a class="link" href="https://aclrollingreview.org/dates" target="_blank" rel="noopener">ACL Rolling Review</a>.
+      {% if licences %}Licences of the parts that others made: {% for name in licences %}<a class="link" href="{{ url_for('settings.licence', name=name) }}">{{ name|replace('.txt', '')|replace('-', ' ') }}</a>{{ ', ' if not loop.last else '.' }}{% endfor %}{% endif %}</p>
+    <p class="hint">Settings of this computer: <code>{{ config_dir }}</code>.{% if log_file %} Log file: <code>{{ log_file }}</code>.{% endif %}</p>
+  </section>
+</div>
+{% endblock %}

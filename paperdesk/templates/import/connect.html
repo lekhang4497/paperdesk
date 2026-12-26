@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% set nav = 'import' %}
+{% block title %}Connect OpenReview · Paperdesk{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/import.css') }}">{% endblock %}
+{% block topbar %}
+<div class="topbar">
+  <button class="btn btn-icon big only-mobile" data-action="sidebar" aria-label="Open navigation">{{ icon('menu') }}</button>
+  <div class="crumbs grow"><a href="{{ url_for('imports.start') }}">Import</a><span class="sep">/</span><span class="clamp-1">Connect account</span></div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="page import-page slim">
+  {% if step %}
+  <h1 class="doc-title">Two-factor code</h1>
+  <p class="t2 lead">OpenReview accepted the password for {{ step.email }} and asks for a second step.</p>
+  {% if problem %}<div class="banner tone-danger" role="alert" id="c-problem" style="margin-top:16px"><div class="banner-body">{{ problem }}</div></div>{% endif %}
+  {% if 'emailOtp' in methods %}
+  <form method="post" action="{{ url_for('imports.email_code') }}" class="banner row wrap" style="margin-top:16px">{{ csrf_field() }}
+    <span class="grow">{% if step.mailed %}OpenReview has sent you an e-mail with a code. It can take a minute.{% else %}No code yet? OpenReview can send you one by e-mail.{% endif %}</span>
+    <button class="btn btn-secondary" data-busy="Sending…">{{ icon('mail') }}{{ 'Send another code' if step.mailed else 'Send me a code' }}</button></form>
+  {% endif %}
+  {% if methods|list == ['recovery'] %}
+  <div class="banner" style="margin-top:16px"><div class="banner-body">Your account uses a passkey, and that only works on OpenReview's own page. Type one of your recovery codes here, or import <a class="link" href="{{ url_for('imports.start') }}#browser">from your browser</a> instead.</div></div>
+  {% endif %}
+  <form method="post" action="{{ url_for('imports.code') }}" class="form way">{{ csrf_field() }}
+    {% if methods|length > 1 %}
+    <fieldset class="plain"><legend class="lbl">Where does your code come from?</legend>
+      <div class="checks">{% for key, label in methods.items() %}<label class="check"><input type="radio" name="method" value="{{ key }}" required {{ 'checked' if key == step.chosen }}><span>{{ label }}</span></label>{% endfor %}</div></fieldset>
+    {% else %}{% for key in methods %}<input type="hidden" name="method" value="{{ key }}">{% endfor %}{% endif %}
+    <div><label class="lbl" for="c-code">Code{% if methods|length == 1 %} ({{ methods.values()|first|lower }}){% endif %}</label>
+      <input class="field code" id="c-code" name="code" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" required autofocus {% if problem %}aria-describedby="c-problem"{% endif %}></div>
+    <div class="row"><button class="btn btn-primary" data-busy="Checking…">Continue</button></div>
+    <p class="hint">After five wrong codes OpenReview locks the sign-in for 15 minutes.</p>
+  </form>
+  <form method="post" action="{{ url_for('imports.connect') }}" style="margin-top:12px">{{ csrf_field() }}<button class="btn btn-ghost" name="do" value="restart">Start again with another account</button></form>
+  {% else %}
+  <h1 class="doc-title">Connect your OpenReview account</h1>
+  <p class="t2 lead">Paperdesk signs in once and then lists your papers. There is no Paperdesk server: your password goes from this computer straight to OpenReview.</p>
+  {% if account.connected %}<div class="banner row wrap" style="margin-top:16px">{{ icon('circle-check') }}<span class="grow">You are already connected{% if account.name or account.profile %} as {{ account.name or account.profile }}{% endif %}.</span><a class="btn btn-secondary" href="{{ url_for('imports.openreview_papers') }}">Your papers</a></div>{% endif %}
+  {% if not private %}
+  <div class="banner tone-danger" style="margin-top:16px"><div class="banner-title">Do not type your password at this address</div>
+    <div class="banner-body">You opened Paperdesk over the network without encryption, so others on the network could read it. Open Paperdesk on the computer where it runs, or import without an account.</div></div>
+  {% endif %}
+  {% if problem %}<div class="banner tone-danger" role="alert" tabindex="-1" data-focus style="margin-top:16px"><div class="banner-title">Not connected</div><div class="banner-body">{{ problem }}</div></div>{% endif %}
+  <form method="post" action="{{ url_for('imports.connect') }}" class="form way">{{ csrf_field() }}
+    <div><label class="lbl" for="c-email">E-mail address on OpenReview</label><input class="field" id="c-email" name="email" type="email" value="{{ email }}" autocomplete="username" required></div>
+    <div><label class="lbl" for="c-password">Password</label><input class="field" id="c-password" name="password" type="password" autocomplete="current-password" required></div>
+    <fieldset class="plain"><legend class="lbl">Stay connected for</legend>
+      <div class="checks"><label class="check"><input type="radio" name="days" value="1"><span>1 day</span></label><label class="check"><input type="radio" name="days" value="7" checked><span>7 days</span></label></div></fieldset>
+    <div class="row"><button class="btn btn-primary" data-busy="Signing in…">Connect</button><a class="btn btn-ghost" href="{{ url_for('imports.start') }}">Cancel</a></div>
+  </form>
+  <h2 class="part-title">What happens to your sign-in</h2>
+  <ul class="facts">
+    <li>The password is used once and not stored.</li>
+    <li>OpenReview answers with a token. It works for the time you choose, and until then it can do everything you can do there, not only read. Paperdesk only reads with it.</li>
+    <li>The token is kept in your system's keyring, or in a file that only you can read. It is never in your data folder, so it is not synced.</li>
+    <li>“Disconnect” ends the session and removes the token.</li>
+    <li>On a computer that others use too, <a class="link" href="{{ url_for('imports.start') }}">upload the page or use the bookmark</a> instead.</li>
+  </ul>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/import.js') }}"></script>{% endblock %}

@@ -1,0 +1,792 @@
+{
+ "notes": [
+  {
+   "id": "LanTern001",
+   "forum": "LanTern001",
+   "number": 1234,
+   "domain": "aclweb.org/ACL/ARR/2026/October",
+   "version": 2,
+   "invitations": [
+    "aclweb.org/ACL/ARR/2026/October/-/Submission",
+    "aclweb.org/ACL/ARR/2026/October/-/Edit"
+   ],
+   "signatures": [
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Authors"
+   ],
+   "readers": [
+    "aclweb.org/ACL/ARR/2026/October/Program_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Senior_Area_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Area_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Authors"
+   ],
+   "writers": [
+    "aclweb.org/ACL/ARR/2026/October"
+   ],
+   "cdate": 1791712800000,
+   "tcdate": 1791712800000,
+   "mdate": 1795600800000,
+   "tmdate": 1795600800000,
+   "content": {
+    "title": {
+     "value": "Lantern: Small Lights for Reading Long Documents"
+    },
+    "authors": {
+     "value": [
+      "Ada Example",
+      "Ben Sample"
+     ]
+    },
+    "authorids": {
+     "value": [
+      "~Ada_Example1",
+      "~Ben_Sample2"
+     ]
+    },
+    "TLDR": {
+     "value": "A small model that marks the passages worth reading."
+    },
+    "abstract": {
+     "value": "Long documents hide the few passages that answer a question. Lantern marks them with a small model before a large one reads. The effect holds on three invented benchmarks."
+    },
+    "keywords": {
+     "value": [
+      "long documents",
+      "retrieval",
+      "efficient reading"
+     ]
+    },
+    "pdf": {
+     "value": "/pdf/0123456789abcdef.pdf"
+    },
+    "paper_type": {
+     "value": "Long"
+    },
+    "research_area": {
+     "value": "Efficient/Low-Resource Methods for NLP"
+    },
+    "previous_URL": {
+     "value": "https://openreview.net/forum?id=LanTern000"
+    },
+    "preprint": {
+     "value": "no"
+    },
+    "venue": {
+     "value": "ACL ARR 2026 October Submission"
+    },
+    "venueid": {
+     "value": "aclweb.org/ACL/ARR/2026/October/Submission"
+    }
+   }
+  },
+  {
+   "id": "rEv1aB3d01",
+   "forum": "LanTern001",
+   "replyto": "LanTern001",
+   "domain": "aclweb.org/ACL/ARR/2026/October",
+   "version": 2,
+   "invitations": [
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/-/Official_Review"
+   ],
+   "signatures": [
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Reviewer_aB3d"
+   ],
+   "readers": [
+    "aclweb.org/ACL/ARR/2026/October/Program_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Senior_Area_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Area_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Authors"
+   ],
+   "writers": [
+    "aclweb.org/ACL/ARR/2026/October"
+   ],
+   "cdate": 1794909600000,
+   "tcdate": 1794909600000,
+   "mdate": 1795600800000,
+   "tmdate": 1795600800000,
+   "content": {
+    "paper_summary": {
+     "value": "The paper trains a small model that marks passages before a large model reads them.\n\nIt reports results on three benchmarks."
+    },
+    "summary_of_strengths": {
+     "value": "- The idea is simple and easy to add to an existing system.\n- The effect of the marking step is measured on its own."
+    },
+    "summary_of_weaknesses": {
+     "value": "## Major\n\n**Novelty:** the marking step is close to earlier work on passage selection.\n\nThe bound of $O(n^2)$ comparisons in Section 3 looks loose.\n\n#### Minor issues\n\n1. Table 2 has no error bars.\n2. The office scenario in Figure 4 is hard to follow.\n\n**Rating:** 9 would need more evidence."
+    },
+    "comments_suggestions_and_typos": {
+     "value": "The paper is well written. I would move the definition of $\\alpha_i$ to Section 2."
+    },
+    "confidence": {
+     "value": 4
+    },
+    "soundness": {
+     "value": 3
+    },
+    "excitement": {
+     "value": 3
+    },
+    "overall_assessment": {
+     "value": 3
+    },
+    "ethical_concerns": {
+     "value": "There are no concerns with this submission"
+    },
+    "needs_ethics_review": {
+     "value": "No"
+    },
+    "reproducibility": {
+     "value": 3
+    },
+    "datasets": {
+     "value": 3
+    },
+    "software": {
+     "value": 1
+    },
+    "publication_ethics_policy_compliance": {
+     "value": "I did not use any generative AI tools for this review"
+    }
+   },
+   "details": {
+    "presentation": [
+     {
+      "name": "paper_summary",
+      "order": 1,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "summary_of_strengths",
+      "order": 2,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "summary_of_weaknesses",
+      "order": 3,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "comments_suggestions_and_typos",
+      "order": 4,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "confidence",
+      "order": 5,
+      "type": "integer",
+      "description": "4 = Quite sure. I tried to check the important points carefully. It's unlikely, though conceivable, that I missed something that should affect my ratings."
+     },
+     {
+      "name": "soundness",
+      "order": 6,
+      "type": "integer",
+      "description": "3 = Acceptable: This study provides sufficient support for its main claims. Some minor points may need extra support or details."
+     },
+     {
+      "name": "excitement",
+      "order": 7,
+      "type": "integer",
+      "description": "3 = Interesting: I might mention some points of this paper to others and/or attend its presentation in a conference if there's time."
+     },
+     {
+      "name": "overall_assessment",
+      "order": 8,
+      "type": "integer",
+      "description": "3 = Findings: I think this paper could be accepted to the Findings of the ACL."
+     },
+     {
+      "name": "ethical_concerns",
+      "order": 9,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "needs_ethics_review",
+      "order": 10,
+      "type": "string",
+      "description": null
+     },
+     {
+      "name": "reproducibility",
+      "order": 11,
+      "type": "integer",
+      "description": "3 = They could reproduce the results with some difficulty. The settings of parameters are underspecified or subjectively determined."
+     },
+     {
+      "name": "datasets",
+      "order": 12,
+      "type": "integer",
+      "description": "3 = Potentially useful: Someone might find the new datasets useful for their work."
+     },
+     {
+      "name": "software",
+      "order": 13,
+      "type": "integer",
+      "description": "1 = No usable software released."
+     },
+     {
+      "name": "publication_ethics_policy_compliance",
+      "order": 14,
+      "type": "string",
+      "description": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "rEv2xY9z02",
+   "forum": "LanTern001",
+   "replyto": "LanTern001",
+   "domain": "aclweb.org/ACL/ARR/2026/October",
+   "version": 2,
+   "invitations": [
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/-/Official_Review"
+   ],
+   "signatures": [
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Reviewer_xY9z"
+   ],
+   "readers": [
+    "aclweb.org/ACL/ARR/2026/October/Program_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Senior_Area_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Area_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Authors"
+   ],
+   "writers": [
+    "aclweb.org/ACL/ARR/2026/October"
+   ],
+   "cdate": 1794650400000,
+   "tcdate": 1794650400000,
+   "mdate": 1795600800000,
+   "tmdate": 1795600800000,
+   "content": {
+    "paper_summary": {
+     "value": "Lantern reduces reading cost. The authors show savings of 40–45% – a useful result."
+    },
+    "summary_of_strengths": {
+     "value": "1. Clear problem statement.\n2. Good ablations."
+    },
+    "summary_of_weaknesses": {
+     "value": "1. Only English documents are used.\n2. No comparison with a tuned baseline."
+    },
+    "comments_suggestions_and_typos": {
+     "value": "N/A"
+    },
+    "confidence": {
+     "value": 3
+    },
+    "soundness": {
+     "value": 4
+    },
+    "excitement": {
+     "value": 4
+    },
+    "overall_assessment": {
+     "value": 4
+    },
+    "ethical_concerns": {
+     "value": "There are no concerns with this submission"
+    },
+    "needs_ethics_review": {
+     "value": "No"
+    },
+    "reproducibility": {
+     "value": 4
+    },
+    "datasets": {
+     "value": 1
+    },
+    "software": {
+     "value": 4
+    },
+    "publication_ethics_policy_compliance": {
+     "value": "I did not use any generative AI tools for this review"
+    }
+   },
+   "details": {
+    "presentation": [
+     {
+      "name": "paper_summary",
+      "order": 1,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "summary_of_strengths",
+      "order": 2,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "summary_of_weaknesses",
+      "order": 3,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "comments_suggestions_and_typos",
+      "order": 4,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "confidence",
+      "order": 5,
+      "type": "integer",
+      "description": "3 =  Pretty sure, but there's a chance I missed something. Although I have a good feel for this area in general, I did not carefully check the paper's details, e.g., the math or experimental design."
+     },
+     {
+      "name": "soundness",
+      "order": 6,
+      "type": "integer",
+      "description": "4 = Strong: This study provides sufficient support for all of its claims. Some extra experiments could be nice, but not essential."
+     },
+     {
+      "name": "excitement",
+      "order": 7,
+      "type": "integer",
+      "description": "4 = Exciting: I would mention this paper to others and/or make an effort to attend its presentation in a conference."
+     },
+     {
+      "name": "overall_assessment",
+      "order": 8,
+      "type": "integer",
+      "description": "4 = Conference: I think this paper could be accepted to an *ACL conference."
+     },
+     {
+      "name": "ethical_concerns",
+      "order": 9,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "needs_ethics_review",
+      "order": 10,
+      "type": "string",
+      "description": null
+     },
+     {
+      "name": "reproducibility",
+      "order": 11,
+      "type": "integer",
+      "description": "4 = They could mostly reproduce the results, but there may be some variation because of sample variance or minor variations in their interpretation of the protocol or method."
+     },
+     {
+      "name": "datasets",
+      "order": 12,
+      "type": "integer",
+      "description": "1 = No usable datasets submitted."
+     },
+     {
+      "name": "software",
+      "order": 13,
+      "type": "integer",
+      "description": "4 = Useful: I would recommend the new software to other researchers or developers for their ongoing work."
+     },
+     {
+      "name": "publication_ethics_policy_compliance",
+      "order": 14,
+      "type": "string",
+      "description": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "rEv3Qw7e03",
+   "forum": "LanTern001",
+   "replyto": "LanTern001",
+   "domain": "aclweb.org/ACL/ARR/2026/October",
+   "version": 2,
+   "invitations": [
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/-/Official_Review"
+   ],
+   "signatures": [
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Reviewer_Qw7e"
+   ],
+   "readers": [
+    "aclweb.org/ACL/ARR/2026/October/Program_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Senior_Area_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Area_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Authors"
+   ],
+   "writers": [
+    "aclweb.org/ACL/ARR/2026/October"
+   ],
+   "cdate": 1795082400000,
+   "tcdate": 1795082400000,
+   "mdate": 1795600800000,
+   "tmdate": 1795600800000,
+   "content": {
+    "paper_summary": {
+     "value": "A marking model for long documents."
+    },
+    "summary_of_strengths": {
+     "value": "The code is available."
+    },
+    "summary_of_weaknesses": {
+     "value": "The gains are small on the hardest benchmark, and the paper doesn’t say why."
+    },
+    "comments_suggestions_and_typos": {
+     "value": "Typo in the title of Section 5."
+    },
+    "confidence": {
+     "value": 4
+    },
+    "soundness": {
+     "value": 2.5
+    },
+    "excitement": {
+     "value": 2
+    },
+    "overall_assessment": {
+     "value": 2.5
+    },
+    "ethical_concerns": {
+     "value": "There are no concerns with this submission"
+    },
+    "needs_ethics_review": {
+     "value": "No"
+    },
+    "reproducibility": {
+     "value": 3
+    },
+    "datasets": {
+     "value": 1
+    },
+    "software": {
+     "value": 1
+    },
+    "publication_ethics_policy_compliance": {
+     "value": "I did not use any generative AI tools for this review"
+    }
+   },
+   "details": {
+    "presentation": [
+     {
+      "name": "paper_summary",
+      "order": 1,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "summary_of_strengths",
+      "order": 2,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "summary_of_weaknesses",
+      "order": 3,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "comments_suggestions_and_typos",
+      "order": 4,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "confidence",
+      "order": 5,
+      "type": "integer",
+      "description": "4 = Quite sure. I tried to check the important points carefully. It's unlikely, though conceivable, that I missed something that should affect my ratings."
+     },
+     {
+      "name": "soundness",
+      "order": 6,
+      "type": "integer",
+      "description": "2.5 "
+     },
+     {
+      "name": "excitement",
+      "order": 7,
+      "type": "integer",
+      "description": "2 = Potentially Interesting: this paper does not resonate with me, but it might with others in the *ACL community."
+     },
+     {
+      "name": "overall_assessment",
+      "order": 8,
+      "type": "integer",
+      "description": "2.5 = Borderline Findings"
+     },
+     {
+      "name": "ethical_concerns",
+      "order": 9,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "needs_ethics_review",
+      "order": 10,
+      "type": "string",
+      "description": null
+     },
+     {
+      "name": "reproducibility",
+      "order": 11,
+      "type": "integer",
+      "description": "3 = They could reproduce the results with some difficulty. The settings of parameters are underspecified or subjectively determined."
+     },
+     {
+      "name": "datasets",
+      "order": 12,
+      "type": "integer",
+      "description": "1 = No usable datasets submitted."
+     },
+     {
+      "name": "software",
+      "order": 13,
+      "type": "integer",
+      "description": "1 = No usable software released."
+     },
+     {
+      "name": "publication_ethics_policy_compliance",
+      "order": 14,
+      "type": "string",
+      "description": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "cOmA1nsw01",
+   "forum": "LanTern001",
+   "replyto": "rEv1aB3d01",
+   "domain": "aclweb.org/ACL/ARR/2026/October",
+   "version": 2,
+   "invitations": [
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/-/Official_Comment"
+   ],
+   "signatures": [
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Authors"
+   ],
+   "readers": [
+    "aclweb.org/ACL/ARR/2026/October/Program_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Senior_Area_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Area_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Authors"
+   ],
+   "writers": [
+    "aclweb.org/ACL/ARR/2026/October"
+   ],
+   "cdate": 1795860000000,
+   "tcdate": 1795860000000,
+   "mdate": 1795860000000,
+   "tmdate": 1795860000000,
+   "content": {
+    "title": {
+     "value": "Response to Reviewer aB3d"
+    },
+    "comment": {
+     "value": "Thank you for the careful review. We added error bars and a comparison with earlier work."
+    }
+   },
+   "details": {
+    "presentation": [
+     {
+      "name": "title",
+      "order": 1,
+      "type": "string"
+     },
+     {
+      "name": "comment",
+      "order": 2,
+      "type": "string",
+      "markdown": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "cOmA2nsw02",
+   "forum": "LanTern001",
+   "replyto": "rEv3Qw7e03",
+   "domain": "aclweb.org/ACL/ARR/2026/October",
+   "version": 2,
+   "invitations": [
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/-/Official_Comment"
+   ],
+   "signatures": [
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Authors"
+   ],
+   "readers": [
+    "aclweb.org/ACL/ARR/2026/October/Program_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Senior_Area_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Area_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Authors"
+   ],
+   "writers": [
+    "aclweb.org/ACL/ARR/2026/October"
+   ],
+   "cdate": 1795946400000,
+   "tcdate": 1795946400000,
+   "mdate": 1795946400000,
+   "tmdate": 1795946400000,
+   "content": {
+    "comment": {
+     "value": "We ran the missing baseline. It is 3 points behind."
+    }
+   },
+   "details": {
+    "presentation": [
+     {
+      "name": "comment",
+      "order": 1,
+      "type": "string",
+      "markdown": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "cOmR1eply1",
+   "forum": "LanTern001",
+   "replyto": "cOmA1nsw01",
+   "domain": "aclweb.org/ACL/ARR/2026/October",
+   "version": 2,
+   "invitations": [
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/-/Official_Comment"
+   ],
+   "signatures": [
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Reviewer_aB3d"
+   ],
+   "readers": [
+    "aclweb.org/ACL/ARR/2026/October/Program_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Senior_Area_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Area_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Authors"
+   ],
+   "writers": [
+    "aclweb.org/ACL/ARR/2026/October"
+   ],
+   "cdate": 1796119200000,
+   "tcdate": 1796119200000,
+   "mdate": 1796119200000,
+   "tmdate": 1796119200000,
+   "content": {
+    "comment": {
+     "value": "Thank you, this answers my question."
+    }
+   },
+   "details": {
+    "presentation": [
+     {
+      "name": "comment",
+      "order": 1,
+      "type": "string",
+      "markdown": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "mEtaArr001",
+   "forum": "LanTern001",
+   "replyto": "LanTern001",
+   "domain": "aclweb.org/ACL/ARR/2026/October",
+   "version": 2,
+   "invitations": [
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/-/Meta_Review"
+   ],
+   "signatures": [
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Area_Chair_9kLm"
+   ],
+   "readers": [
+    "aclweb.org/ACL/ARR/2026/October/Program_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Senior_Area_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Area_Chairs",
+    "aclweb.org/ACL/ARR/2026/October/Submission1234/Authors"
+   ],
+   "writers": [
+    "aclweb.org/ACL/ARR/2026/October"
+   ],
+   "cdate": 1797328800000,
+   "tcdate": 1797328800000,
+   "mdate": 1797328800000,
+   "tmdate": 1797328800000,
+   "content": {
+    "metareview": {
+     "value": "The reviewers agree that the problem matters. The main doubt is novelty."
+    },
+    "summary_of_reasons_to_publish": {
+     "value": "A simple method with careful ablations."
+    },
+    "summary_of_suggested_revisions": {
+     "value": "Add the comparison from the author response."
+    },
+    "overall_assessment": {
+     "value": 3.5
+    },
+    "ethical_concerns": {
+     "value": "There are no concerns with this submission"
+    },
+    "needs_ethics_review": {
+     "value": "No"
+    }
+   },
+   "details": {
+    "presentation": [
+     {
+      "name": "metareview",
+      "order": 1,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "summary_of_reasons_to_publish",
+      "order": 2,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "summary_of_suggested_revisions",
+      "order": 3,
+      "type": "string",
+      "markdown": true,
+      "description": null
+     },
+     {
+      "name": "overall_assessment",
+      "order": 4,
+      "type": "integer",
+      "description": "3.5 = Borderline Conference"
+     },
+     {
+      "name": "ethical_concerns",
+      "order": 5,
+      "type": "string",
+      "description": null
+     },
+     {
+      "name": "needs_ethics_review",
+      "order": 6,
+      "type": "string",
+      "description": null
+     }
+    ]
+   }
+  }
+ ],
+ "count": 8
+}

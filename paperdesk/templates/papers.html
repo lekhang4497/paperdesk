@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% set nav = 'papers' %}
+{% block title %}Papers · Paperdesk{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-head">
+    <h1 class="title">Papers</h1>
+    {% if total %}<div class="row"><a class="btn btn-secondary" href="{{ url_for('imports.start') }}">{{ icon('inbox') }}Import</a><button class="btn btn-primary" data-open="dlg-new-paper">{{ icon('plus') }}New paper</button></div>{% endif %}
+  </div>
+
+  {% if sync_state and sync_state.status == 'conflict' %}
+  <div class="banner tone-warning" style="margin-top:24px">
+    <div class="banner-title">The same paper was changed on two computers</div>
+    <div class="banner-body">Both versions are safe. Until you choose one, this computer keeps its own.</div>
+    <div class="banner-actions"><a class="btn btn-primary" href="{{ url_for('settings.conflicts') }}">Choose what to keep</a></div>
+  </div>
+  {% endif %}
+
+  {% if total %}
+  <div class="tab-row">
+    <nav class="tabs" aria-label="Filter by status">
+      <a class="tab {{ 'active' if group == 'all' }}" href="{{ url_for('papers.index') }}">All <span class="count">{{ total }}</span></a>
+      {% for key, g in groups.items() %}
+      <a class="tab {{ 'active' if group == key }}" href="{{ url_for('papers.index', show=key) }}">{{ g.label }} <span class="count">{{ counts[key] }}</span></a>
+      {% endfor %}
+    </nav>
+  </div>
+  {% endif %}
+
+  {% if coming %}
+  <div class="banner" style="margin-top:24px">
+    <div class="banner-title">Coming up for your papers</div>
+    <div class="list" style="margin-top:8px">
+      {% for e in coming %}
+      <div class="listrow">
+        <span class="when">{{ e|moment }}</span>
+        <span class="grow"><span style="font-weight:435">{{ e.label }}</span> <span class="t2">· {{ e.venue }}</span></span>
+        <span class="badge tone-{{ days_tone(e.days) }}">{{ days_text(e.days) }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="banner-actions"><a class="btn btn-secondary" href="{{ url_for('papers.deadlines', show='mine') }}">All deadlines</a></div>
+  </div>
+  {% endif %}
+
+  {% if cards %}
+  <div class="grid-2" style="margin-top:24px">
+    {% for c in cards %}
+    {% set p = c.paper %}
+    <div class="rowcard">
+      <span class="tile">{{ icon('file-text') }}</span>
+      <div class="grow">
+        <div class="row" style="justify-content:space-between">
+          <a class="rc-title stretch" href="{{ url_for('papers.page', slug=p.slug) }}">{{ p.name }}</a>
+          <span class="badge tone-{{ c.status.tone }}">{{ c.status.label }}</span>
+        </div>
+        {% if p.title %}<div class="rc-sub clamp-1">{{ p.title }}</div>{% endif %}
+        <div class="meta" style="margin-top:8px">
+          {% if c.sub and p.status != 'preparing' %}
+            <span>{{ c.sub.commitment.venue or venue_label(c.sub) }}</span>
+            {% if c.sub.number and not c.sub.commitment.venue %}<span>#{{ c.sub.number }}</span>{% endif %}
+            {% if c.scores %}<span class="num">Scores {% for s in c.scores %}{{ s|g }}{{ ' / ' if not loop.last }}{% endfor %}</span>{% endif %}
+          {% elif c.sub and c.decision.result %}
+            <span>Round {{ p.round }}</span><span>{{ result_info(c.decision.result).label }} at {{ c.sub.commitment.venue or venue_label(c.sub) }}</span>
+          {% else %}
+            <span>Not submitted yet</span>
+          {% endif %}
+        </div>
+        {% if c.estimate %}<div class="rc-sub" style="margin-top:6px">{{ c.estimate.verdict }}</div>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% elif total %}
+  <div class="empty"><span class="tile">{{ icon('file-text') }}</span><div class="empty-title">No papers here</div><div class="empty-text">No paper has this status right now.</div></div>
+  {% else %}
+  <div class="empty">
+    <span class="tile">{{ icon('file-text') }}</span>
+    <div class="empty-title">No papers yet</div>
+    <div class="empty-text">Bring in a paper that you have submitted, with its reviews, or add one that you are still writing.</div>
+    <div class="empty-actions">
+      <a class="btn btn-primary" href="{{ url_for('imports.start') }}">{{ icon('inbox') }}Import from OpenReview</a>
+      <button class="btn btn-secondary" data-open="dlg-new-paper">{{ icon('plus') }}Add a paper</button>
+      {% if not demo %}<form method="post" action="{{ url_for('settings.demo') }}">{{ csrf_field() }}<button class="btn btn-ghost" data-busy="Opening…">{{ icon('play') }}See the demo</button></form>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% set nav = 'deadlines' %}
+{% block title %}Deadlines · Paperdesk{% endblock %}
+{% macro fetch_button(cls='') %}
+<form method="post" action="{{ url_for('venues.refresh') }}" class="{{ cls }}">{{ csrf_field() }}<input type="hidden" name="next" value="{{ url_for('papers.deadlines') }}"><button class="btn btn-primary" data-busy="Fetching…">{{ icon('refresh-cw') }}Fetch venue data</button></form>
+{% endmacro %}
+{% block content %}
+<div class="page">
+  <div class="page-head">
+    <h1 class="title">Deadlines</h1>
+    {% if fetched %}
+    <form method="post" action="{{ url_for('venues.refresh') }}" class="row">{{ csrf_field() }}<input type="hidden" name="next" value="{{ url_for('papers.deadlines') }}">
+      <span class="t2 small">Venue data from {{ fetched|day }}</span>
+      <button class="btn btn-secondary" data-busy="Fetching…">{{ icon('refresh-cw') }}Update venue data</button>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if fetched or months %}
+  <div class="tab-row">
+    <nav class="tabs" aria-label="Filter deadlines">
+      <a class="tab {{ 'active' if scope == 'all' }}" href="{{ url_for('papers.deadlines') }}">All</a>
+      <a class="tab {{ 'active' if scope == 'mine' }}" href="{{ url_for('papers.deadlines', show='mine') }}">For my papers <span class="count">{{ mine_count }}</span></a>
+      {% for a in areas %}<a class="tab {{ 'active' if scope == a }}" href="{{ url_for('papers.deadlines', show=a) }}">{{ area_label(a) }}</a>{% endfor %}
+    </nav>
+  </div>
+  {% endif %}
+
+  {% if months %}
+  {% if not fetched %}
+  <div class="banner" style="margin-top:24px">
+    <div class="banner-title">{{ 'Fetching deadlines…' if fetching else 'No venue data yet' }}</div>
+    <div class="banner-body">Only the dates that Paperdesk knows by itself are here so far. {{ 'The others appear in a few seconds.' if fetching else 'Fetch the public list of conference deadlines for the others.' }}</div>
+    {% if not fetching %}{{ fetch_button('banner-actions') }}{% endif %}
+  </div>
+  {% endif %}
+  {% for month, events in months.items() %}
+  <div class="group-label">{{ month }}</div>
+  <div class="list by-day">
+    {% for e in events %}
+    <div class="listrow">
+      <span class="when">{{ e.local.strftime('%a') }} {{ e.local.day }}</span>
+      <span class="grow">
+        {% if e.paper %}<a class="link" style="font-weight:435" href="{{ url_for('papers.page', slug=e.paper) }}">{{ e.venue }}</a>
+        {% elif venue_href(e.key) %}<a class="link" style="font-weight:435" href="{{ venue_href(e.key) }}">{{ e.venue }}</a>
+        {% else %}<span style="font-weight:435">{{ e.venue }}</span>{% endif %}
+        <span class="t2"> · {{ e.label }}</span>
+        {% if e.comment and e.kind in ('response', 'commitment') %}<div class="small t2 clamp-1">{{ e.comment }}</div>{% endif %}
+      </span>
+      <span class="chip num" title="{{ e.local.strftime('%H:%M') }} your time ({{ zone }}). {% if e.tz == 'your time' %}You entered this date yourself.{% else %}The deadline is stated in {{ e.tz }}.{% endif %}">{{ e.local.strftime('%H:%M') }}{% if e.tz != 'your time' %} · {{ e.tz }}{% endif %}</span>
+      <span class="badge tone-{{ days_tone(e.days) }}">{{ days_text(e.days) }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+  <p class="hint" style="margin-top:24px">Dates are shown in your time zone ({{ zone }}); 23:59 AoE (anywhere on Earth) is {{ aoe_example }} for you.
+    Conference deadlines come from the community-maintained ccfddl list and the ARR dates page, so check the call for papers before relying on one.</p>
+  {% else %}
+  <div class="empty">
+    <span class="tile">{{ icon('calendar-clock') }}</span>
+    {% if fetching %}
+    <div class="empty-title">Fetching deadlines…</div>
+    <div class="empty-text">This takes a few seconds. They appear here by themselves.</div>
+    {% elif not fetched %}
+    <div class="empty-title">No venue data yet</div>
+    <div class="empty-text">Fetch the conference deadlines to fill this page.</div>
+    {{ fetch_button() }}
+    {% elif not watching %}
+    <div class="empty-title">You are not watching any venue</div>
+    <div class="empty-text">Choose your field to see its conferences, or search for a single one.</div>
+    <div class="empty-actions"><a class="btn btn-primary" href="{{ url_for('settings.page', _anchor='fields') }}">Choose your field</a>
+      <a class="btn btn-secondary" href="{{ url_for('venues.index') }}">Search conferences</a></div>
+    {% else %}
+    <div class="empty-title">No deadlines here</div>
+    <div class="empty-text">Nothing is coming up for this filter.</div>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

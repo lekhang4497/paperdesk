@@ -1,0 +1,24 @@
+name: Idea or missing venue
+description: Something Paperdesk should do, or a venue or review form it gets wrong
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public. Do not paste reviews, paper titles, reviewer ids, tokens or passwords.** For a review form, the names of the fields and their scales are enough.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      placeholder: After the rebuttal I want to ...
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+  - type: input
+    id: source
+    attributes:
+      label: For a venue, date or review form, a public link that shows it
+      placeholder: https://...

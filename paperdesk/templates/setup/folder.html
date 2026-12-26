@@ -1,0 +1,22 @@
+{% extends "setup/base.html" %}
+{% from "_forms.html" import choice, github_fields, problem, wizard_foot %}
+{% block title %}Welcome · Paperdesk{% endblock %}
+{% set kind = typed.get('kind') or ('existing' if found else 'new') %}
+{% block content %}
+<h1 class="doc-title">Welcome to Paperdesk</h1>
+<p class="lead">Your papers, their reviews and their deadlines live in a normal folder on this computer. Where should it be?</p>
+{{ problem(error) }}
+<form method="post" action="{{ url_for('settings.setup') }}" class="form">{{ csrf_field() }}
+  <fieldset class="group choices"><legend class="hidden-text">The folder for your papers</legend>
+    {{ choice('kind', 'new', 'A new folder', 'Start here if this is your first time.', kind == 'new') }}
+    {{ choice('kind', 'existing', 'A Paperdesk folder that I have', 'On this computer, on another disk, or from an export.', kind == 'existing') }}
+    {% call choice('kind', 'copy', 'A copy from my GitHub repository', 'For a second computer: your papers are on GitHub already.' if git else 'Needs git, which is not installed on this computer.', kind == 'copy', not git) %}
+    {{ github_fields(gh, github_token, typed, repo, pages, false) }}
+    {% endcall %}
+  </fieldset>
+  <div><label class="lbl" for="folder">Folder</label>
+    <input class="field mono" id="folder" name="folder" value="{{ typed.get('folder', proposed) }}" required autocomplete="off" spellcheck="false" autocapitalize="none">
+    <p class="hint">Paperdesk makes it if it does not exist. Avoid folders inside OneDrive, Dropbox or iCloud if you want to use GitHub later.</p></div>
+  {{ wizard_foot('Continue', busy='Opening…') }}
+</form>
+{% endblock %}

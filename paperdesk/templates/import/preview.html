@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% set nav = 'import' %}
+{% block title %}Check the import · Paperdesk{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/import.css') }}">{% endblock %}
+{% block topbar %}
+<div class="topbar">
+  <button class="btn btn-icon big only-mobile" data-action="sidebar" aria-label="Open navigation">{{ icon('menu') }}</button>
+  <div class="crumbs grow"><a href="{{ url_for('imports.start') }}">Import</a><span class="sep">/</span><span class="clamp-1">Check before importing</span></div>
+</div>
+{% endblock %}
+
+{# A text the user typed wins over what was found, so that a page with an error keeps it. #}
+{% macro text_field(name, label, value, type='text', required=false) %}
+<div><label class="lbl" for="f-{{ name }}">{{ label }}</label>
+  <input class="field" id="f-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ typed.get(name, value if value is not none else '') }}" autocomplete="off" {{ 'required' if required }}></div>
+{% endmacro %}
+{% macro score_field(name, label, f, value) %}
+<div><label class="lbl" for="{{ name }}">{{ label }} ({{ f.min }}–{{ f.max }})</label>
+  <input class="field num" id="{{ name }}" name="{{ name }}" type="number" inputmode="decimal" min="{{ f.min }}" max="{{ f.max }}" step="{{ f.step }}" value="{{ typed.get(name, value|g if value is number else '') }}"></div>
+{% endmacro %}
+{% macro sections(items) %}
+{% for s in items if s.text %}<h4 class="part">{{ s.label }}</h4><div class="prose">{{ s.text }}</div>{% endfor %}
+{% endmacro %}
+
+{% block content %}
+{% set count = imp.reviews|length %}
+<div class="page import-page">
+  <h1 class="doc-title">Check before importing</h1>
+  <p class="t2 lead">{{ {'openreview-pdf': 'Read from the PDF you uploaded.', 'openreview-api': 'Read from your OpenReview account.'}.get(imp.source, 'Read from the data of the OpenReview page.') }}
+    Correct anything that is wrong. Nothing is saved until you press Import.</p>
+
+  <div class="chips" style="margin-top:12px">
+    <span class="badge {{ 'tone-success' if count }}">{{ count or 'No' }} review{{ 's' if count != 1 }}</span>
+    <span class="badge {{ 'tone-success' if imp.meta }}">{{ 'Meta-review' if imp.meta else 'No meta-review' }}</span>
+    <span class="badge {{ 'tone-success' if imp.decision }}">{{ (result_info(imp.decision.result).label if imp.decision.result else 'Decision') if imp.decision else 'No decision' }}</span>
+    <span class="badge">{{ imp.thread|length or 'No' }} comment{{ 's' if imp.thread|length != 1 }}</span>
+  </div>
+
+  {% if wrong %}
+  <div class="banner tone-danger" role="alert" tabindex="-1" data-focus style="margin-top:20px"><div class="banner-title">Not imported yet</div>
+    <ul class="facts">{% for w in wrong %}<li>{{ w }}</li>{% endfor %}</ul></div>
+  {% endif %}
+  {% if imp.warnings or not imp.complete %}
+  <div class="banner tone-warning" style="margin-top:20px"><div class="banner-title">{{ 'Something may be missing' if not imp.complete else 'Please check' }}</div>
+    <ul class="facts">{% for w in imp.warnings %}<li>{{ w }}</li>{% else %}<li>Compare the reviews below with the page on OpenReview.</li>{% endfor %}</ul></div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('imports.confirm', token=token) }}" id="import-form">{{ csrf_field() }}
+    <input type="hidden" name="plan" value="{{ plan_mark }}">
+    <section class="way" id="changes">
+      <label class="lbl" for="f-paper">Import into</label>
+      <div class="row">
+        <select class="field grow" id="f-paper" name="paper" data-refresh>
+          <option value="{{ NEW_PAPER }}" {{ 'selected' if slug is none }}>A new paper</option>
+          {% for key, name in names.items() %}<option value="{{ key }}" {{ 'selected' if key == slug }}>{{ name }}{{ ' (this submission belongs here)' if key == matched }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-secondary" name="do" value="refresh" formnovalidate data-refresh-button>Show the changes</button>
+      </div>
+      {% if matched and matched != slug %}<p class="hint warn">{{ icon('triangle-alert') }}This submission is already in {{ names[matched] }}. Import it there to avoid having it twice.</p>{% endif %}
+
+      {% if slug is none %}
+      <div class="form" style="margin-top:16px">
+        <div><label class="lbl" for="f-name">Short name of the new paper</label><input class="field" id="f-name" name="name" value="{{ typed.get('name', short_name) }}" autocomplete="off" required>
+          {% if namesake %}<p class="hint warn">{{ icon('triangle-alert') }}{{ namesake }} If this is the same one, choose it above.</p>{% endif %}</div>
+        <div><span class="lbl">Areas (used to suggest venues)</span>
+          <div class="checks">{% for key, label in AREAS.items() %}<label class="check"><input type="checkbox" name="areas" value="{{ key }}" {{ 'checked' if key in typed.getlist('areas') }}><span>{{ label }}</span></label>{% endfor %}</div></div>
+      </div>
+      {% endif %}
+
+      <h2 class="part-title">What will change</h2>
+      {% if refused %}
+      <p class="hint warn">{{ icon('triangle-alert') }}{{ refused }}</p>
+      {% elif plan.changes %}
+      <ul class="facts changes">{% for change in plan.changes %}<li>{{ change }}</li>{% endfor %}</ul>
+      {% else %}
+      <p class="t2">Nothing. Everything here is already in {{ names[slug] }}.</p>
+      {% endif %}
+      {% for w in plan.warnings if plan %}<p class="hint warn">{{ icon('info') }}{{ w }}</p>{% endfor %}
+    </section>
+
+    <section class="way">
+      <h2 class="way-title">Submission</h2>
+      <div class="form" style="margin-top:12px">
+        {{ text_field('title', 'Title', imp.title) }}
+        <div class="two">{{ text_field('venue', 'Venue', imp.venue, required=true) }}{{ text_field('edition', 'Cycle or year', imp.edition) }}</div>
+        <div class="two">{{ text_field('number', 'Submission number', imp.number) }}{{ text_field('submitted', 'Submitted on', imp.submitted, 'date') }}</div>
+      </div>
+      <p class="hint">{% if imp.authors %}{{ imp.authors|join(', ') }}. {% endif %}{% if imp.url|safe_url %}<a class="link" href="{{ imp.url|safe_url }}" target="_blank" rel="noopener">Open the page on OpenReview</a>{% endif %}</p>
+      {% if imp.commitment and not imp.reviewed_in %}<p style="margin-top:12px">Committed to {{ imp.commitment.venue }}{% if imp.commitment.date %} on {{ imp.commitment.date|day(true) }}{% endif %}</p>{% endif %}
+      {% if imp.abstract %}<details class="more"><summary>Abstract</summary><div class="prose">{{ imp.abstract }}</div></details>{% endif %}
+    </section>
+
+    <section class="way">
+      <h2 class="way-title">Reviews</h2>
+      {% for r in imp.reviews %}
+      {% set index = loop.index0 %}
+      <div class="review">
+        <div class="row"><h3 class="sub grow">{{ r.reviewer }}</h3>{% if r.date %}<span class="t2 small">{{ r.date|day }}</span>{% endif %}</div>
+        <div class="scores">{% for f in fields %}{{ score_field('score_%d_%s'|format(index, f.key), f.label, f, r.scores.get(f.key)) }}{% endfor %}</div>
+        {% set texts = r.sections|selectattr('text')|list %}
+        {% if texts or r.score_text %}
+        <details class="more"><summary>Read this review</summary>
+          {% if r.score_text %}<ul class="facts">{% for f in form.fields if r.score_text.get(f.key) %}<li>{{ f.label }}: {{ r.score_text[f.key] }}</li>{% endfor %}</ul>{% endif %}
+          {{ sections(texts) }}
+        </details>
+        {% else %}<p class="hint warn">{{ icon('triangle-alert') }}No text was found for this review.</p>{% endif %}
+      </div>
+      {% else %}
+      {% if imp.reviewed_in %}
+      <p class="t2 none">The reviews of this paper are on its ARR page, not on this one. <a class="link" href="https://openreview.net/forum?id={{ imp.reviewed_in }}" target="_blank" rel="noopener">Open the ARR page</a> and import it too, best before this one: then both end up in one submission.</p>
+      {% elif imp.thread %}
+      <p class="t2 none">None found. If the reviews are listed under Discussion below, this venue has its own name for them, and a file does not say which. Import the page <a class="link" href="{{ url_for('imports.start') }}#browser">from your browser</a> or with your account: they ask the venue.</p>
+      {% else %}
+      <p class="t2 none">None found. That is normal while the reviews are not out yet. If you can see some on OpenReview, make sure they are open on the page and try again.</p>
+      {% endif %}
+      {% endfor %}
+    </section>
+
+    {% if imp.meta %}
+    <section class="way">
+      <div class="row"><h2 class="way-title grow">Meta-review</h2>{% if imp.meta.date %}<span class="t2 small">{{ imp.meta.date|day }}</span>{% endif %}</div>
+      <div class="scores">{{ score_field('meta_score', 'Score', main_field, imp.meta.score) }}</div>
+      {% if imp.meta.recommendation %}<p style="margin-top:12px">Recommendation: {{ imp.meta.recommendation }}</p>{% endif %}
+      {% if imp.meta.sections|selectattr('text')|list %}<details class="more"><summary>Read the meta-review</summary>{{ sections(imp.meta.sections) }}</details>{% endif %}
+    </section>
+    {% endif %}
+
+    {% if imp.decision %}
+    <section class="way">
+      <div class="row"><h2 class="way-title grow">Decision</h2>{% if imp.decision.date %}<span class="t2 small">{{ imp.decision.date|day }}</span>{% endif %}</div>
+      <p style="margin-top:8px">{{ imp.decision.text or result_info(imp.decision.result).label }}{% if imp.decision.track and imp.decision.track|lower not in imp.decision.text|lower %} <span class="t2">· {{ imp.decision.track }}</span>{% endif %}</p>
+      {% if imp.decision.comment %}<details class="more"><summary>Read the comment</summary><div class="prose">{{ imp.decision.comment }}</div></details>{% endif %}
+    </section>
+    {% endif %}
+
+    {% if imp.thread %}
+    <section class="way">
+      <h2 class="way-title">Discussion</h2>
+      <details class="more"><summary>Read {{ 'the comment' if imp.thread|length == 1 else 'all %d comments'|format(imp.thread|length) }}</summary>
+        {% for t in imp.thread %}
+        <div class="comment"><div class="row"><h4 class="part grow">{{ t.author or 'Comment' }}{% if t.kind == 'rebuttal' %} <span class="badge">Author response</span>{% endif %}</h4>{% if t.date %}<span class="t2 small">{{ t.date|day }}</span>{% endif %}</div>
+          <div class="prose">{{ t.text }}</div></div>
+        {% endfor %}
+      </details>
+    </section>
+    {% endif %}
+  </form>
+
+  <form method="post" action="{{ url_for('imports.discard', token=token) }}" id="discard-form">{{ csrf_field() }}</form>
+  <div class="import-bar">
+    <span class="grow t2 small">{% if refused %}Choose another paper to go on.{% elif slug is none %}Adds a new paper.{% elif plan.changes %}Changes {{ names[slug] }}.{% else %}Nothing new to import.{% endif %}</span>
+    <button class="btn btn-ghost" form="discard-form">Discard</button>
+    <button class="btn {{ 'btn-primary' if not refused and plan.changes else 'btn-secondary' }}" form="import-form" data-busy="Importing…" {{ 'disabled' if refused }}>{{ icon('check') }}Import</button>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/import.js') }}"></script>{% endblock %}

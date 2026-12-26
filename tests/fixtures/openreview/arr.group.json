@@ -1,0 +1,94 @@
+{
+ "groups": [
+  {
+   "id": "aclweb.org/ACL/ARR/2026/October",
+   "domain": "aclweb.org/ACL/ARR/2026/October",
+   "content": {
+    "submission_id": {
+     "value": "aclweb.org/ACL/ARR/2026/October/-/Submission"
+    },
+    "submission_name": {
+     "value": "Submission"
+    },
+    "submission_venue_id": {
+     "value": "aclweb.org/ACL/ARR/2026/October/Submission"
+    },
+    "withdrawn_venue_id": {
+     "value": "aclweb.org/ACL/ARR/2026/October/Withdrawn_Submission"
+    },
+    "desk_rejected_venue_id": {
+     "value": "aclweb.org/ACL/ARR/2026/October/Desk_Rejected_Submission"
+    },
+    "rejected_venue_id": {
+     "value": "aclweb.org/ACL/ARR/2026/October/Rejected_Submission"
+    },
+    "title": {
+     "value": "ACL Rolling Review - October 2026"
+    },
+    "subtitle": {
+     "value": "ARR - October 2026"
+    },
+    "reviewers_name": {
+     "value": "Reviewers"
+    },
+    "reviewers_anon_name": {
+     "value": "Reviewer_"
+    },
+    "authors_name": {
+     "value": "Authors"
+    },
+    "area_chairs_name": {
+     "value": "Area_Chairs"
+    },
+    "area_chairs_anon_name": {
+     "value": "Area_Chair_"
+    },
+    "review_name": {
+     "value": "Official_Review"
+    },
+    "review_rating": {
+     "value": "overall_assessment"
+    },
+    "review_confidence": {
+     "value": "confidence"
+    },
+    "meta_review_name": {
+     "value": "Meta_Review"
+    },
+    "meta_review_recommendation": {
+     "value": "overall_assessment"
+    },
+    "decision_name": {
+     "value": "Decision"
+    },
+    "decision_field_name": {
+     "value": "decision"
+    },
+    "accept_decision_options": {
+     "value": [
+      "Accept (Oral)",
+      "Accept (Poster)"
+     ]
+    },
+    "rebuttal_name": {
+     "value": "Rebuttal"
+    },
+    "withdrawal_name": {
+     "value": "Withdrawal"
+    },
+    "desk_rejection_name": {
+     "value": "Desk_Rejection"
+    },
+    "review_names": {
+     "value": [
+      "Official_Review"
+     ]
+    },
+    "commitments_venue": {
+     "value": false
+    }
+   }
+  }
+ ],
+ "count": 1
+}

@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: If Paperdesk is useful in your work, you can cite it like this.
+title: Paperdesk
+abstract: >-
+  A local web app that keeps track of research papers from draft to camera-ready: submissions, reviews, rebuttals, decisions
+  and deadlines, stored as plain text files.
+type: software
+version: 0.1.0
+authors:
+  - family-names: Le
+    given-names: Nguyen-Khang
+repository-code: https://github.com/lekhang4497/paperdesk
+license: MIT
+keywords:
+  - research papers
+  - peer review
+  - OpenReview
+  - conference deadlines
+date-released: 2026-12-26

@@ -1,0 +1,253 @@
+{
+ "notes": [
+  {
+   "id": "LanAaai27x",
+   "forum": "LanAaai27x",
+   "number": 3003,
+   "domain": "AAAI.org/2027/Conference",
+   "version": 2,
+   "invitations": [
+    "AAAI.org/2027/Conference/-/Submission",
+    "AAAI.org/2027/Conference/-/Edit"
+   ],
+   "signatures": [
+    "AAAI.org/2027/Conference/Submission3003/Authors"
+   ],
+   "readers": [
+    "AAAI.org/2027/Conference/Program_Chairs",
+    "AAAI.org/2027/Conference/Submission3003/Senior_Area_Chairs",
+    "AAAI.org/2027/Conference/Submission3003/Area_Chairs",
+    "AAAI.org/2027/Conference/Submission3003/Authors"
+   ],
+   "writers": [
+    "AAAI.org/2027/Conference"
+   ],
+   "cdate": 1785578400000,
+   "tcdate": 1785578400000,
+   "mdate": 1794218400000,
+   "tmdate": 1794218400000,
+   "content": {
+    "title": {
+     "value": "Lantern at Night: Reading With Very Small Lights"
+    },
+    "authors": {
+     "value": [
+      "Ada Example"
+     ]
+    },
+    "authorids": {
+     "value": [
+      "~Ada_Example1"
+     ]
+    },
+    "abstract": {
+     "value": "A follow-up with smaller lights."
+    },
+    "venue": {
+     "value": "AAAI 2027 Conference Withdrawn Submission"
+    },
+    "venueid": {
+     "value": "AAAI.org/2027/Conference/Withdrawn_Submission"
+    }
+   }
+  },
+  {
+   "id": "aRev1tTt01",
+   "forum": "LanAaai27x",
+   "replyto": "LanAaai27x",
+   "domain": "AAAI.org/2027/Conference",
+   "version": 2,
+   "invitations": [
+    "AAAI.org/2027/Conference/Submission3003/-/Official_Review"
+   ],
+   "signatures": [
+    "AAAI.org/2027/Conference/Submission3003/Program_Committee_tTt1"
+   ],
+   "readers": [
+    "AAAI.org/2027/Conference/Program_Chairs",
+    "AAAI.org/2027/Conference/Submission3003/Senior_Area_Chairs",
+    "AAAI.org/2027/Conference/Submission3003/Area_Chairs",
+    "AAAI.org/2027/Conference/Submission3003/Authors"
+   ],
+   "writers": [
+    "AAAI.org/2027/Conference"
+   ],
+   "cdate": 1789898400000,
+   "tcdate": 1789898400000,
+   "mdate": 1793527200000,
+   "tmdate": 1793527200000,
+   "content": {
+    "title": {
+     "value": "Official Review of AAAI 2027 Conference Submission 3003"
+    },
+    "paper_summary": {
+     "value": "Smaller lights."
+    },
+    "strengths": {
+     "value": "Well motivated."
+    },
+    "weaknesses": {
+     "value": "Few baselines."
+    },
+    "reproducibility_of_results": {
+     "value": "The paper gives enough detail."
+    },
+    "rating": {
+     "value": "5: marginally below acceptance threshold"
+    },
+    "confidence": {
+     "value": "3: The reviewer is fairly confident that the evaluation is correct"
+    }
+   }
+  },
+  {
+   "id": "aRev2uUu02",
+   "forum": "LanAaai27x",
+   "replyto": "LanAaai27x",
+   "domain": "AAAI.org/2027/Conference",
+   "version": 2,
+   "invitations": [
+    "AAAI.org/2027/Conference/Submission3003/-/Official_Review"
+   ],
+   "signatures": [
+    "AAAI.org/2027/Conference/Submission3003/Program_Committee_uUu2"
+   ],
+   "readers": [
+    "AAAI.org/2027/Conference/Program_Chairs",
+    "AAAI.org/2027/Conference/Submission3003/Senior_Area_Chairs",
+    "AAAI.org/2027/Conference/Submission3003/Area_Chairs",
+    "AAAI.org/2027/Conference/Submission3003/Authors"
+   ],
+   "writers": [
+    "AAAI.org/2027/Conference"
+   ],
+   "cdate": 1790071200000,
+   "tcdate": 1790071200000,
+   "mdate": 1793527200000,
+   "tmdate": 1793527200000,
+   "content": {
+    "title": {
+     "value": "Good idea, thin evidence"
+    },
+    "paper_summary": {
+     "value": "Reading at night."
+    },
+    "strengths": {
+     "value": "The idea is good."
+    },
+    "weaknesses": {
+     "value": "The evidence is thin."
+    },
+    "reproducibility_of_results": {
+     "value": "The paper gives enough detail."
+    },
+    "rating": {
+     "value": "4: Ok but not good enough - rejection"
+    },
+    "confidence": {
+     "value": "4: The reviewer is confident but not absolutely certain that the evaluation is correct"
+    }
+   }
+  },
+  {
+   "id": "aRevA1i001",
+   "forum": "LanAaai27x",
+   "replyto": "LanAaai27x",
+   "domain": "AAAI.org/2027/Conference",
+   "version": 2,
+   "invitations": [
+    "AAAI.org/2027/Conference/Submission3003/-/AI_Review"
+   ],
+   "signatures": [
+    "AAAI.org/2027/Conference/Submission3003/AI_Reviewer"
+   ],
+   "readers": [
+    "AAAI.org/2027/Conference/Program_Chairs",
+    "AAAI.org/2027/Conference/Submission3003/Senior_Area_Chairs",
+    "AAAI.org/2027/Conference/Submission3003/Area_Chairs",
+    "AAAI.org/2027/Conference/Submission3003/Authors"
+   ],
+   "writers": [
+    "AAAI.org/2027/Conference"
+   ],
+   "cdate": 1790330400000,
+   "tcdate": 1790330400000,
+   "mdate": 1790330400000,
+   "tmdate": 1790330400000,
+   "content": {
+    "title": {
+     "value": "AI Review"
+    },
+    "review": {
+     "value": "This review was written by a program. The paper describes small lights."
+    }
+   }
+  },
+  {
+   "id": "aMeta00001",
+   "forum": "LanAaai27x",
+   "replyto": "LanAaai27x",
+   "domain": "AAAI.org/2027/Conference",
+   "version": 2,
+   "invitations": [
+    "AAAI.org/2027/Conference/Submission3003/-/Meta_Review"
+   ],
+   "signatures": [
+    "AAAI.org/2027/Conference/Submission3003/Senior_Program_Committee_vV7v"
+   ],
+   "readers": [
+    "AAAI.org/2027/Conference/Program_Chairs",
+    "AAAI.org/2027/Conference/Submission3003/Senior_Area_Chairs",
+    "AAAI.org/2027/Conference/Submission3003/Area_Chairs",
+    "AAAI.org/2027/Conference/Submission3003/Authors"
+   ],
+   "writers": [
+    "AAAI.org/2027/Conference"
+   ],
+   "cdate": 1793354400000,
+   "tcdate": 1793354400000,
+   "mdate": 1793354400000,
+   "tmdate": 1793354400000,
+   "content": {
+    "metareview": {
+     "value": "Interesting, but not ready."
+    },
+    "recommendation": {
+     "value": "2: Reject"
+    }
+   }
+  },
+  {
+   "id": "aWithdraw1",
+   "forum": "LanAaai27x",
+   "replyto": "LanAaai27x",
+   "domain": "AAAI.org/2027/Conference",
+   "version": 2,
+   "invitations": [
+    "AAAI.org/2027/Conference/Submission3003/-/Withdrawal"
+   ],
+   "signatures": [
+    "AAAI.org/2027/Conference/Submission3003/Authors"
+   ],
+   "readers": [
+    "AAAI.org/2027/Conference/Program_Chairs",
+    "AAAI.org/2027/Conference/Submission3003/Senior_Area_Chairs",
+    "AAAI.org/2027/Conference/Submission3003/Area_Chairs",
+    "AAAI.org/2027/Conference/Submission3003/Authors"
+   ],
+   "writers": [
+    "AAAI.org/2027/Conference"
+   ],
+   "cdate": 1794132000000,
+   "tcdate": 1794132000000,
+   "mdate": 1794132000000,
+   "tmdate": 1794132000000,
+   "content": {
+    "withdrawal_confirmation": {
+     "value": "I have read and agree with the venue's withdrawal policy on behalf of myself and my co-authors."
+    }
+   }
+  }
+ ],
+ "count": 6
+}

@@ -1,0 +1,109 @@
+{# Form parts that the wizard and the settings share. What is typed comes back after a mistake, except a token. #}
+
+{# A radio button as a card. What the caller puts inside is only shown while it is chosen (see .choice in app.css). #}
+{% macro choice(name, value, title, text='', checked=false, disabled=false) %}
+<div class="choice">
+  <input type="radio" id="{{ name }}-{{ value }}" name="{{ name }}" value="{{ value }}" {{ 'checked' if checked }} {{ 'disabled' if disabled }}>
+  <label for="{{ name }}-{{ value }}"><span class="choice-title">{{ title }}</span>{% if text %}<span class="choice-text">{{ text }}</span>{% endif %}</label>
+  {% if caller %}<div class="choice-more form">{{ caller() }}</div>{% endif %}
+</div>
+{% endmacro %}
+
+{# One of a few short options, as a chip. #}
+{% macro pill(name, value, label, checked=false) %}
+<label class="check"><input type="radio" name="{{ name }}" value="{{ value }}" {{ 'checked' if checked }}><span>{{ label }}</span></label>
+{% endmacro %}
+
+{% macro problem(text) %}
+{% if text %}<div class="banner tone-danger" role="alert" id="problem" tabindex="-1" data-focus><div class="banner-title">That did not work</div><div class="banner-body">{{ text }}</div></div>{% endif %}
+{% endmacro %}
+
+{% macro field_picker(presets, chosen) %}
+<fieldset class="group"><legend class="lbl">Your field (choose one or more)</legend>
+  <div class="checks">{% for key, preset in presets.items() %}<label class="check"><input type="checkbox" name="fields" value="{{ key }}" {{ 'checked' if key in chosen }}><span>{{ preset.label }}</span></label>{% endfor %}</div>
+</fieldset>
+{% endmacro %}
+
+{# `follows`: no zone was chosen yet, so the one of this computer counts. data-guess: the browser may know better (app.js). #}
+{% macro zone_select(zones, zone, system_zone, follows, label='Time zone', guess=false) %}
+<div><label class="lbl" for="zone">{{ label }}</label>
+  <select class="field" id="zone" name="timezone" {{ 'data-guess' if guess and follows }}>
+    <option value="" {{ 'selected' if follows }}>Same as this computer ({{ system_zone|replace('_', ' ') }})</option>
+    {% for region, names in zones.items() %}
+    <optgroup label="{{ region }}">{% for name in names %}<option value="{{ name }}" {{ 'selected' if name == zone and not follows }}>{{ name|replace('_', ' ') }}</option>{% endfor %}</optgroup>
+    {% endfor %}
+  </select></div>
+{% endmacro %}
+
+{% macro token_input(id, label) %}
+<div><label class="lbl" for="{{ id }}">{{ label }}</label><input class="field mono" id="{{ id }}" name="token" type="password" autocomplete="off" spellcheck="false" autocapitalize="none"></div>
+{% endmacro %}
+
+{# How to sign in to GitHub and which repository. `gh`: what github.gh_status says; `pages`: addresses on GitHub, and the
+   command that signs in; `create`: a new repository can be made; `connected`, `used_login`: what is in use now. #}
+{% macro github_fields(gh, github_token, typed, repo, pages, create, connected='', used_login='') %}
+{% set login = typed.get('login') or used_login or ('gh' if gh.installed and not gh.error else 'token') %}
+<fieldset class="group"><legend class="lbl">Sign in with</legend>
+  <div class="checks">
+    {{ pill('login', 'gh', 'GitHub account ' ~ gh.login if gh.login else 'GitHub command line tool (gh)', login == 'gh') }}
+    {{ pill('login', 'token', 'Access token', login == 'token') }}
+  </div>
+</fieldset>
+{% if not gh.login %}
+<div class="when-gh hint">
+  {% if not gh.installed %}The tool is not installed on this computer. Get it from <a class="link" href="https://cli.github.com" target="_blank" rel="noopener">cli.github.com</a>, or use an access token.
+  {% else %}{% if gh.error %}{{ gh.error }} {% endif %}Not signed in yet? Run this in a terminal, then come back here:
+  <span class="command"><code>{{ pages.command }}</code><button type="button" class="btn btn-secondary btn-xs" data-copy="{{ pages.command }}">{{ icon('copy') }}Copy</button></span>{% endif %}
+</div>
+{% endif %}
+<ol class="when-token facts numbered">
+  {% if create %}<li><a class="link" href="{{ pages.repo }}" target="_blank" rel="noopener">Make an empty private repository</a> on GitHub.</li>{% endif %}
+  <li><a class="link" href="{{ pages.token }}" target="_blank" rel="noopener">Make a token</a>. Under “Repository access” choose “Only select repositories” and pick this one.</li>
+  <li>Paste the token here. It is kept in the keyring of this computer or in a private file, never in your data folder.</li>
+</ol>
+<div class="when-token">{{ token_input('github-token', 'Access token' ~ (' (leave empty to use the one that is saved)' if github_token else '')) }}</div>
+{% if create %}
+<fieldset class="group when-gh"><legend class="lbl">Repository</legend>
+  <div class="checks">
+    {% set which = typed.get('repo_is') or ('existing' if connected else 'new') %}
+    {{ pill('repo_is', 'new', 'Make a new private one', which == 'new') }}
+    {{ pill('repo_is', 'existing', 'Use one that I have', which == 'existing') }}
+  </div>
+</fieldset>
+{% endif %}
+<div><label class="lbl" for="repo">Name of the repository</label><input class="field" id="repo" name="repo" value="{{ typed.get('repo', connected or (repo if create else '')) }}" placeholder="{{ (gh.login or 'ada') ~ '/' ~ repo }}" autocomplete="off" spellcheck="false" autocapitalize="none">
+  <p class="hint">{% if create %}For one that you have, write owner/name.{% else %}Write owner/name, as on GitHub.{% endif %}</p></div>
+{% endmacro %}
+
+{# The Overleaf account: what a token is good for, and the form that saves or removes it. `action` is where it is sent. #}
+{% macro overleaf_form(status, token_place, action, next) %}
+{% if status.token %}
+<div class="row wrap">
+  <span class="grow">{{ icon('check', 't2') }} A token is saved in {{ token_place(status.where) or 'this computer' }}.</span>
+  {% if status.where != 'environment' %}
+  <form method="post" action="{{ url_for('settings.token', name='overleaf') }}" data-confirm="Remove the Overleaf token from this computer?">{{ csrf_field() }}<input type="hidden" name="op" value="remove"><input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-danger-ghost">Remove</button></form>
+  {% endif %}
+</div>
+{% else %}
+<form method="post" action="{{ action }}" class="form">{{ csrf_field() }}<input type="hidden" name="next" value="{{ next }}">
+  {{ token_input('overleaf-token', 'Overleaf token') }}
+  <div class="row wrap"><button class="btn btn-secondary">Save the token</button>
+    <a class="btn btn-ghost" href="{{ status.token_page }}" target="_blank" rel="noopener">{{ icon('external-link') }}Make one on Overleaf</a></div>
+</form>
+<p class="hint">It is in the account settings there, under “Git integration” (<a class="link" href="{{ status.help_page }}" target="_blank" rel="noopener">help</a>). It works for projects whose owner has a paid plan. Without a token the links to your projects still work.</p>
+{% endif %}
+{% endmacro %}
+
+{% macro exposed_note(exposed) %}
+{% if exposed %}<div class="banner tone-warning"><div class="banner-title">This connection is not encrypted</div><div class="banner-body">You opened Paperdesk under the address of a network. Enter passwords and tokens on the computer where it runs, at 127.0.0.1.</div></div>{% endif %}
+{% endmacro %}
+
+{# The buttons under every step. Enter in a text field presses the first one. #}
+{% macro wizard_foot(label, back='', skip='', busy='') %}
+<div class="wizard-foot">
+  <button class="btn btn-primary btn-lg" {% if busy %}data-busy="{{ busy }}"{% endif %}>{{ label }}</button>
+  {% if skip %}<a class="btn btn-ghost btn-lg" href="{{ url_for(skip) }}">Skip for now</a>{% endif %}
+  {% if back %}<a class="btn btn-ghost btn-lg last" href="{{ url_for(back) }}">Back</a>{% endif %}
+</div>
+{% endmacro %}

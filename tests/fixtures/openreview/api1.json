@@ -1,0 +1,157 @@
+{
+ "notes": [
+  {
+   "id": "TiDeOld022",
+   "forum": "TiDeOld022",
+   "invitation": "ICLR.cc/2022/Conference/-/Blind_Submission",
+   "signatures": [
+    "ICLR.cc/2022/Conference"
+   ],
+   "readers": [
+    "everyone"
+   ],
+   "nonreaders": [],
+   "writers": [
+    "ICLR.cc/2022/Conference"
+   ],
+   "cdate": 1633428000000,
+   "tcdate": 1633428000000,
+   "mdate": null,
+   "tmdate": 1633428000000,
+   "ddate": null,
+   "content": {
+    "title": "Tidepools of Old: A First Study",
+    "authors": [
+     "Ada Example"
+    ],
+    "authorids": [
+     "~Ada_Example1"
+    ],
+    "keywords": [
+     "small data"
+    ],
+    "abstract": "The first study of small pools.",
+    "venue": "ICLR 2022 Poster",
+    "venueid": "ICLR.cc/2022/Conference",
+    "paperhash": "example|tidepools_of_old_a_first_study"
+   },
+   "number": 909
+  },
+  {
+   "id": "oRev1dDd01",
+   "forum": "TiDeOld022",
+   "invitation": "ICLR.cc/2022/Conference/Paper909/-/Official_Review",
+   "signatures": [
+    "ICLR.cc/2022/Conference/Paper909/Reviewer_dDd1"
+   ],
+   "readers": [
+    "everyone"
+   ],
+   "nonreaders": [],
+   "writers": [
+    "ICLR.cc/2022/Conference/Paper909/Reviewer_dDd1"
+   ],
+   "cdate": 1635760800000,
+   "tcdate": 1635760800000,
+   "mdate": null,
+   "tmdate": 1635760800000,
+   "ddate": null,
+   "content": {
+    "summary_of_the_paper": "The first study.",
+    "main_review": "Solid work.",
+    "correctness": "4: All of the claims and statements are well-supported and correct.",
+    "technical_novelty_and_significance": "3: The contributions are significant and somewhat new.",
+    "flag_for_ethics_review": [
+     "NO."
+    ],
+    "recommendation": "6: marginally above the acceptance threshold",
+    "confidence": "4: You are confident in your assessment, but not absolutely certain."
+   },
+   "replyto": "TiDeOld022"
+  },
+  {
+   "id": "oRev2eEe02",
+   "forum": "TiDeOld022",
+   "invitation": "ICLR.cc/2022/Conference/Paper909/-/Official_Review",
+   "signatures": [
+    "ICLR.cc/2022/Conference/Paper909/Reviewer_eEe2"
+   ],
+   "readers": [
+    "everyone"
+   ],
+   "nonreaders": [],
+   "writers": [
+    "ICLR.cc/2022/Conference/Paper909/Reviewer_eEe2"
+   ],
+   "cdate": 1635933600000,
+   "tcdate": 1635933600000,
+   "mdate": null,
+   "tmdate": 1635933600000,
+   "ddate": null,
+   "content": {
+    "summary_of_the_paper": "Pools.",
+    "main_review": "I enjoyed reading this.",
+    "correctness": "3: Some of the paper’s claims have minor issues.",
+    "technical_novelty_and_significance": "3: The contributions are significant and somewhat new.",
+    "flag_for_ethics_review": [
+     "NO."
+    ],
+    "recommendation": "8: accept, good paper",
+    "confidence": "3: You are fairly confident in your assessment."
+   },
+   "replyto": "TiDeOld022"
+  },
+  {
+   "id": "oComA1nsw1",
+   "forum": "TiDeOld022",
+   "invitation": "ICLR.cc/2022/Conference/Paper909/-/Official_Comment",
+   "signatures": [
+    "ICLR.cc/2022/Conference/Paper909/Authors"
+   ],
+   "readers": [
+    "everyone"
+   ],
+   "nonreaders": [],
+   "writers": [
+    "ICLR.cc/2022/Conference/Paper909/Authors"
+   ],
+   "cdate": 1637229600000,
+   "tcdate": 1637229600000,
+   "mdate": null,
+   "tmdate": 1637229600000,
+   "ddate": null,
+   "content": {
+    "title": "Thank you",
+    "comment": "We fixed the claims."
+   },
+   "replyto": "oRev2eEe02"
+  },
+  {
+   "id": "oDec000001",
+   "forum": "TiDeOld022",
+   "invitation": "ICLR.cc/2022/Conference/Paper909/-/Decision",
+   "signatures": [
+    "ICLR.cc/2022/Conference/Program_Chairs"
+   ],
+   "readers": [
+    "everyone"
+   ],
+   "nonreaders": [],
+   "writers": [
+    "ICLR.cc/2022/Conference/Program_Chairs"
+   ],
+   "cdate": 1642672800000,
+   "tcdate": 1642672800000,
+   "mdate": null,
+   "tmdate": 1642672800000,
+   "ddate": null,
+   "content": {
+    "title": "Paper Decision",
+    "decision": "Accept (Poster)",
+    "comment": "A good start."
+   },
+   "replyto": "TiDeOld022"
+  }
+ ],
+ "count": 5
+}
